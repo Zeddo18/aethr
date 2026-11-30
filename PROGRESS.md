@@ -1,6 +1,6 @@
 # AETHR Development Progress
 
-Updated November 28, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
+Updated December 1, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
 
 ## Implemented and merged — Phases 1–20
 
@@ -82,3 +82,17 @@ Updated November 28, 2026. This file summarizes verified repository and staging 
 - Independently verify production configuration and release checklist.
 
 **Passing GitHub CI and staging SQL checks do not certify the live website or production.**
+
+
+## Phase 22 — API request hardening (implementation in review)
+
+This code-only phase adds a shared streamed request-body reader and applies it to account-mutating API routes. It does not change Supabase schema, staging data, production settings or deployment credentials.
+
+- A bounded byte reader enforces actual streamed size limits instead of trusting only the optional `Content-Length` header.
+- JSON parsing now requires `application/json`, valid UTF-8 and valid JSON, with route-specific byte ceilings.
+- Same-origin checks now protect activity create/delete, AI meal parse/confirm, AI transcription, saved-food/recipe create/delete, saved-food logging, reminders, wellness create/delete and account deletion.
+- Audio uploads are size-limited before multipart parsing, then validated again by file size and media type before AI transcription.
+- Authenticated API responses are marked `private, no-store` and `Vary: Cookie` in middleware to prevent shared-cache reuse.
+- Regression tests cover valid/invalid JSON, oversized payloads, malformed lengths, invalid UTF-8, CSRF-guard coverage, bounded audio parsing and API cache headers.
+
+**Status:** implementation branch `phase-22-api-hardening-review`; awaiting CI and code review. No merge or live staging write test has been claimed. The protected Phase 21 staging workflow remains a separate manual gate requiring two confirmed disposable accounts and their protected GitHub secrets.

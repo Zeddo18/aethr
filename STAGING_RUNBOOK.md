@@ -168,3 +168,16 @@ Run only with two accounts confirmed to be disposable staging-only accounts. Nev
 Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data. Test Safari, Add to Home Screen, accessibility, camera/microphone/location permission denial, network loss, foreground-only GPS, export/deletion and backup/restore.
 
 Public release remains blocked until Phase 21, physical iPhone QA, AI provider global budgets, privacy review and production configuration review are complete.
+
+
+## 9. Phase 22 — API request hardening
+
+The Phase 22 implementation branch adds defense-in-depth protections to state-changing API endpoints:
+
+- Same-origin validation is required for authenticated browser mutations. Requests with a missing, opaque or mismatched Origin are rejected before the handler changes data.
+- JSON bodies are read as a stream with a route-specific maximum byte count. The optional Content-Length header is an early rejection hint, not the only limit.
+- JSON endpoints require `application/json`, valid UTF-8 and valid JSON.
+- Multipart audio requests are capped before `formData()` parsing; the uploaded file is separately checked for size and supported media type.
+- Authenticated API responses carry `Cache-Control: private, no-store` and `Vary: Cookie`.
+
+The code changes are covered by unit tests and the normal CI build. They do not replace the manual Phase 21 staging Data API test. Do not use real account credentials or production records to validate them. Wait for the Phase 22 pull request's checks to pass before merging.

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { consumeAiAllowance, aiQuotaError } from "@/lib/ai/quota";
 import { createClient } from "@/lib/supabase/server";
+import { isSameOriginRequest } from "@/lib/account-security";
+import { readRequestBytes } from "@/lib/http-request";
 
 export const runtime = "nodejs";
 
@@ -8,10 +10,27 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   if (!process.env.OPENAI_API_KEY)
     return NextResponse.json({ error: "AI transcription isn't configured." }, { status: 503 });
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^multipart\/form-data;\s*boundary=/i.test(contentType)) {
+    return NextResponse.json({ error: "Invalid audio upload." }, { status: 400 });
+  }
+  const boundedBody = await readRequestBytes(request, 8_300_000);
+  if (!boundedBody.ok) return NextResponse.json({ error: boundedBody.message }, { status: boundedBody.status });
+
   let form: FormData;
-  try { form = await request.formData(); } catch {
+  try {
+    const boundedRequest = new Request(request.url, {
+      method: "POST",
+      headers: { "Content-Type": contentType },
+      body: Buffer.from(boundedBody.bytes),
+    });
+    form = await boundedRequest.formData();
+  } catch {
     return NextResponse.json({ error: "Invalid audio upload." }, { status: 400 });
   }
   const audio = form.get("audio");

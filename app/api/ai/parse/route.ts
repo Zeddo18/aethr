@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { consumeAiAllowance, aiQuotaError } from "@/lib/ai/quota";
 import { createClient } from "@/lib/supabase/server";
 import { searchNutrition, validateParsedMeal } from "@/lib/ai/meal";
+import { isSameOriginRequest } from "@/lib/account-security";
+import { readJsonBody } from "@/lib/http-request";
 
 export const runtime = "nodejs";
 const schema = {
@@ -30,13 +32,18 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   if (!process.env.OPENAI_API_KEY)
     return NextResponse.json({ error: "AI is not configured. Add OPENAI_API_KEY on the server." }, { status: 503 });
 
-  let input: { text?: unknown; image?: unknown };
-  try { input = await request.json(); } catch {
+  const parsed = await readJsonBody(request, 4_700_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.message }, { status: parsed.status });
+  if (!parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  const input = parsed.value as { text?: unknown; image?: unknown };
   const text = typeof input.text === "string" ? input.text.trim() : "";
   const image = typeof input.image === "string" ? input.image : "";
   if (text.length > 1000 || (!text && !image) || image.length > 4_500_000 ||
