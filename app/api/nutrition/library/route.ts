@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { idValid, nameValid, validNumber, validateFood, type RecipeIngredient } from "@/lib/food-library";
+import { isSameOriginRequest } from "@/lib/account-security";
+import { readJsonBody } from "@/lib/http-request";
 
 export async function GET() {
   const db=await createClient();
@@ -18,9 +20,12 @@ export async function POST(request:Request) {
   const db=await createClient();
   const {data:{user}}=await db.auth.getUser();
   if(!user) return NextResponse.json({error:"Sign in required."},{status:401});
-  let body:Record<string,unknown>;
-  try {body=await request.json();} catch {return NextResponse.json({error:"Invalid request."},{status:400});}
-  if(!body || typeof body!=="object") return NextResponse.json({error:"Invalid request."},{status:400});
+  if(!isSameOriginRequest(request)) return NextResponse.json({error:"Invalid request origin."},{status:403});
+  const parsed=await readJsonBody(request,65_536);
+  if(!parsed.ok) return NextResponse.json({error:parsed.message},{status:parsed.status});
+  if(!parsed.value || typeof parsed.value!=="object" || Array.isArray(parsed.value))
+    return NextResponse.json({error:"Invalid request."},{status:400});
+  const body=parsed.value as Record<string,unknown>;
   if(body.kind==="food"){
     const food=validateFood(body.food);
     if(!food) return NextResponse.json({error:"Enter a food name and complete nutrition per 100g. Missing values must not be entered as zero unless verified."},{status:400});
@@ -53,9 +58,13 @@ export async function POST(request:Request) {
 export async function DELETE(request:Request) {
   const db=await createClient();const {data:{user}}=await db.auth.getUser();
   if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
-  let body:Record<string,unknown>;
-  try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
-  if(!body || !idValid(body.id) || (body.kind!=="food"&&body.kind!=="recipe"))
+  if(!isSameOriginRequest(request)) return NextResponse.json({error:"Invalid request origin."},{status:403});
+  const parsed=await readJsonBody(request,4_096);
+  if(!parsed.ok) return NextResponse.json({error:parsed.message},{status:parsed.status});
+  if(!parsed.value || typeof parsed.value!=="object" || Array.isArray(parsed.value))
+    return NextResponse.json({error:"Invalid request."},{status:400});
+  const body=parsed.value as Record<string,unknown>;
+  if(!idValid(body.id) || (body.kind!=="food"&&body.kind!=="recipe"))
     return NextResponse.json({error:"Invalid item."},{status:400});
   const table=body.kind==="food"?"saved_foods":"saved_recipes";
   const {error}=await db.from(table).delete().eq("id",body.id).eq("user_id",user.id);
