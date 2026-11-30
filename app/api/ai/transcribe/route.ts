@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!process.env.OPENAI_API_KEY)
     return NextResponse.json({ error: "AI transcription isn't configured." }, { status: 503 });
   const contentType = request.headers.get("content-type") ?? "";
-  if (!/^multipart\\/form-data;\\s*boundary=/i.test(contentType)) {
+  if (!/^multipart\/form-data;\s*boundary=/i.test(contentType)) {
     return NextResponse.json({ error: "Invalid audio upload." }, { status: 400 });
   }
   const boundedBody = await readRequestBytes(request, 8_300_000);
