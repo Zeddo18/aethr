@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isDate, todayStr } from "@/lib/dates";
+import { isSameOriginRequest } from "@/lib/account-security";
+import { readJsonBody } from "@/lib/http-request";
 
 const meals = new Set(["breakfast", "lunch", "dinner", "snack"]);
 type Entry = { name: unknown; grams: unknown; calories: unknown; protein: unknown; carbs: unknown; fat: unknown };
@@ -14,8 +16,15 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  let body: { date?: unknown; meal?: unknown; items?: unknown };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+  const parsed = await readJsonBody(request, 16_384);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.message }, { status: parsed.status });
+  if (!parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  const body = parsed.value as { date?: unknown; meal?: unknown; items?: unknown };
   const date = typeof body.date === "string" ? body.date : todayStr();
   const meal = body.meal;
   if (!isDate(date) || typeof meal !== "string" || !meals.has(meal) ||
