@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   isSameOriginRequest, validDeletionPayload, isServerOnlyAdminKey,
 } from "@/lib/account-security";
+import { readJsonBody } from "@/lib/http-request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,17 +18,13 @@ function json(error: string, status: number) {
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return json("Invalid request origin.", 403);
 
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (!Number.isFinite(contentLength) || contentLength > 2_048) {
-    return json("Invalid request size.", 413);
-  }
-
   const db = await createClient();
   const { data: { user }, error: userError } = await db.auth.getUser();
   if (userError || !user?.id || !user.email) return json("Sign in required.", 401);
 
-  let input: unknown;
-  try { input = await request.json(); } catch { return json("Invalid request.", 400); }
+  const parsed = await readJsonBody(request, 2_048);
+  if (!parsed.ok) return json(parsed.message, parsed.status);
+  const input = parsed.value;
   if (!validDeletionPayload(input)) {
     return json("Enter your current password and the exact confirmation phrase.", 400);
   }
