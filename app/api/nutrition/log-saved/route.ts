@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { idValid, totalNutrition, portion, validNumber, type RecipeIngredient } from "@/lib/food-library";
 import { isDate, todayStr } from "@/lib/dates";
+import { isSameOriginRequest } from "@/lib/account-security";
+import { readJsonBody } from "@/lib/http-request";
 const meals=["breakfast","lunch","dinner","snack"];
 export async function POST(request:Request) {
   const db=await createClient();
   const {data:{user}}=await db.auth.getUser();
   if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
-  let body:Record<string,unknown>;
-  try {body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
-  if(!body || !idValid(body.id) || (body.kind!=="food"&&body.kind!=="recipe") ||
+  if(!isSameOriginRequest(request)) return NextResponse.json({error:"Invalid request origin."},{status:403});
+  const parsed=await readJsonBody(request,16_384);
+  if(!parsed.ok) return NextResponse.json({error:parsed.message},{status:parsed.status});
+  if(!parsed.value || typeof parsed.value!=="object" || Array.isArray(parsed.value))
+    return NextResponse.json({error:"Invalid request."},{status:400});
+  const body=parsed.value as Record<string,unknown>;
+  if(!idValid(body.id) || (body.kind!=="food"&&body.kind!=="recipe") ||
     !validNumber(body.grams,10000,0.1) || !meals.includes(String(body.meal)) ||
     (body.date!==undefined && (typeof body.date!=="string" || !isDate(body.date))))
     return NextResponse.json({error:"Check portion, meal, and date."},{status:400});
