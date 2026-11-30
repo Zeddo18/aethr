@@ -46,5 +46,12 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
   }
+
+  // API responses may contain account-specific records. Never allow a shared
+  // browser, proxy, or CDN cache to reuse them across authenticated sessions.
+  if (path === "/api" || path.startsWith("/api/")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Vary", "Cookie");
+  }
   return response;
 }
