@@ -19,15 +19,15 @@ export async function POST(request: Request) {
   if (!/^multipart\\/form-data;\\s*boundary=/i.test(contentType)) {
     return NextResponse.json({ error: "Invalid audio upload." }, { status: 400 });
   }
-  const body = await readRequestBytes(request, 8_300_000);
-  if (!body.ok) return NextResponse.json({ error: body.message }, { status: body.status });
+  const boundedBody = await readRequestBytes(request, 8_300_000);
+  if (!boundedBody.ok) return NextResponse.json({ error: boundedBody.message }, { status: boundedBody.status });
 
   let form: FormData;
   try {
     const boundedRequest = new Request(request.url, {
       method: "POST",
       headers: { "Content-Type": contentType },
-      body: Buffer.from(body.bytes),
+      body: Buffer.from(boundedBody.bytes),
     });
     form = await boundedRequest.formData();
   } catch {
