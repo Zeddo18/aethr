@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { readJsonBody, readRequestBytes } from "../lib/http-request";
 
 const jsonRequest = (body: string, headers: Record<string, string> = {}) =>
@@ -63,5 +65,37 @@ describe("bounded HTTP request parsing", () => {
 
   it("rejects invalid byte budgets", async () => {
     await expect(readRequestBytes(jsonRequest("{}"), 0)).rejects.toThrow(RangeError);
+  });
+});
+
+describe("state-changing API request protections", () => {
+  const routes = [
+    "app/api/activities/route.ts",
+    "app/api/ai/confirm/route.ts",
+    "app/api/ai/parse/route.ts",
+    "app/api/ai/transcribe/route.ts",
+    "app/api/nutrition/library/route.ts",
+    "app/api/nutrition/log-saved/route.ts",
+    "app/api/reminders/route.ts",
+    "app/api/wellness/route.ts",
+    "app/api/account/delete/route.ts",
+  ];
+
+  it("requires a same-origin check on every account-mutating API route", () => {
+    for (const path of routes) {
+      const source = readFileSync(join(process.cwd(), path), "utf8");
+      expect(source, path).toContain("isSameOriginRequest(request)");
+    }
+  });
+
+  it("uses bounded streaming reads for every JSON or multipart mutation", () => {
+    const jsonRoutes = routes.filter(path => !path.endsWith("ai/transcribe/route.ts"));
+    for (const path of jsonRoutes) {
+      const source = readFileSync(join(process.cwd(), path), "utf8");
+      expect(source, path).toContain("readJsonBody(request");
+    }
+    const audio = readFileSync(join(process.cwd(), "app/api/ai/transcribe/route.ts"), "utf8");
+    expect(audio).toContain("readRequestBytes(request");
+    expect(audio).toContain("boundedRequest.formData()");
   });
 });
