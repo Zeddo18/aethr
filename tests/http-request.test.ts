@@ -88,6 +88,13 @@ describe("state-changing API request protections", () => {
     }
   });
 
+
+  it("marks every authenticated API response as private and non-cacheable", () => {
+    const middleware = readFileSync(join(process.cwd(), "lib/supabase/middleware.ts"), "utf8");
+    expect(middleware).toContain('response.headers.set("Cache-Control", "private, no-store")');
+    expect(middleware).toContain('response.headers.set("Vary", "Cookie")');
+  });
+
   it("uses bounded streaming reads for every JSON or multipart mutation", () => {
     const jsonRoutes = routes.filter(path => !path.endsWith("ai/transcribe/route.ts"));
     for (const path of jsonRoutes) {
