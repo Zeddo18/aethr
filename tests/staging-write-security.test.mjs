@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   assertNoVisibleMutation,
   assertRlsDenial,
@@ -6,6 +8,16 @@ import {
 } from "../lib/staging-write-security.mjs";
 
 describe("Phase 21C authenticated Data API write assertions", () => {
+  it("keeps forged-insert verifier calls aligned with the declared helper", () => {
+    const source = readFileSync(
+      join(process.cwd(), "scripts/verify-supabase-staging-writes.mjs"),
+      "utf8",
+    );
+    expect(source).toContain("async function expectSpoofedInsertDenied(");
+    expect(source).toContain("expectSpoofedInsertDenied(");
+    expect(source).not.toContain("expectSpoofedInsert(");
+  });
+
   it("accepts an explicit PostgreSQL RLS WITH CHECK denial", () => {
     expect(() => assertRlsDenial({
       data: null, error: { code: "42501", message: "new row violates row-level security policy" },

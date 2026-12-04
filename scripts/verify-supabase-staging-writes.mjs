@@ -344,12 +344,12 @@ async function verifySpoofedInserts(clientA, clientB, idA, idB, a, b) {
     }],
   ];
   for (const [table, payload] of cases) {
-    await expectSpoofedInsert(clientA, table, payload, table, clientB);
+    await expectSpoofedInsertDenied(clientA, table, payload, table, clientB);
   }
 
   // Also test the direct owner column on these child tables independently
   // from their parent-reference checks below.
-  await expectSpoofedInsert(clientA, "workout_sets", {
+  await expectSpoofedInsertDenied(clientA, "workout_sets", {
     id: randomUUID(), user_id: idB, session_id: a.workout_sessions,
     exercise_name: "Forged owner " + suffix, set_number: 98, repetitions: 1, weight_kg: 0,
   }, "workout_sets forged user_id", clientB, "id", async () => {
@@ -360,24 +360,24 @@ async function verifySpoofedInserts(clientA, clientB, idA, idB, a, b) {
     }
   });
 
-  await expectSpoofedInsert(clientA, "activity_route_points", {
+  await expectSpoofedInsertDenied(clientA, "activity_route_points", {
     activity_id: a.activities, user_id: idB, sequence_number: 2998,
     latitude: 0, longitude: 0, recorded_at: new Date().toISOString(),
   }, "activity_route_points forged user_id", clientB);
 
   // Relationship tables inherit ownership from their parent, not a user_id
   // column. Test both foreign-parent boundaries with otherwise valid records.
-  await expectSpoofedInsert(clientA, "workout_template_exercises", {
+  await expectSpoofedInsertDenied(clientA, "workout_template_exercises", {
     id: randomUUID(), template_id: b.workout_templates, exercise_id: a.exercises,
     sort_order: 1, target_sets: 1, target_reps: 1,
   }, "workout_template_exercises parent-template ownership", clientB);
 
-  await expectSpoofedInsert(clientA, "workout_template_exercises", {
+  await expectSpoofedInsertDenied(clientA, "workout_template_exercises", {
     id: randomUUID(), template_id: a.workout_templates, exercise_id: b.exercises,
     sort_order: 1, target_sets: 1, target_reps: 1,
   }, "workout_template_exercises private-exercise ownership", clientA);
 
-  await expectSpoofedInsert(clientA, "workout_sets", {
+  await expectSpoofedInsertDenied(clientA, "workout_sets", {
     id: randomUUID(), user_id: idA, session_id: b.workout_sessions,
     exercise_name: "Forged " + suffix, set_number: 99, repetitions: 1, weight_kg: 0,
   }, "workout_sets parent-session ownership", clientA, "id", async () => {
@@ -388,7 +388,7 @@ async function verifySpoofedInserts(clientA, clientB, idA, idB, a, b) {
     }
   });
 
-  await expectSpoofedInsert(clientA, "activity_route_points", {
+  await expectSpoofedInsertDenied(clientA, "activity_route_points", {
     activity_id: b.activities, user_id: idA, sequence_number: 2999,
     latitude: 0, longitude: 0, recorded_at: new Date().toISOString(),
   }, "activity_route_points parent-activity ownership", clientA);
