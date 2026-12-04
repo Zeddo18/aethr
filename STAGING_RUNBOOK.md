@@ -220,3 +220,22 @@ Before running the manual workflow:
 The GitHub integration used during this session can inspect repository files and workflow runs but does not expose a workflow-dispatch action or protected-environment secret inventory. Therefore, the manual workflow has **not** been started. Once the above checks are complete, run **Actions → Verify AETHR Staging (manual) → Run workflow** on `main`, enter the approved staging project ref `qdbcdgtdkalashttdagt`, and monitor all three stages: preflight, read-only two-account verification, and authenticated Data API write-policy verification.
 
 Stop if preflight fails, account identity does not match, fixtures are missing, or cleanup fails. Phase 21D remains incomplete until the workflow finishes successfully.
+
+
+## Phase 21D configuration inspection — December 5, 2026
+
+Inspection baseline: `f8fc94b1f84e0a6a896d126cef74c75b129bd917`.
+
+Verified during this inspection:
+- The GitHub environment `aethr-staging` exists. Its five required secret names are present; no secret values were read or changed.
+- The approved project ref and Supabase URL match `qdbcdgtdkalashttdagt`. The staging app URL and explicit non-production confirmation flag match the runbook. A public/publishable-key variable is present; its value is intentionally omitted here.
+- The optional production-app URL is absent from this environment; the checked-in preflight treats it as optional.
+- Supabase management metadata reports `aethr-staging` as `ACTIVE_HEALTHY` in Singapore. This metadata check does not establish authenticated Data API access or RLS behavior.
+- The dedicated Vercel staging deployment is `READY` at the inspection baseline, and the staging project's public Supabase URL matches the approved project. Only the two expected public Supabase client variable names were listed. Vercel's `production` target refers to this dedicated staging Vercel project, not an approved production database.
+- The manual workflow is active, targets `main`, and selects the `aethr-staging` environment. No environment protection settings were modified or bypassed.
+
+**BLOCKED — not dispatched.** The owner needs to privately verify that the existing A/B credential-secret pairs correspond to the two confirmed disposable accounts in the approved staging project. Secret-name presence is not identity verification. Do not request or paste credentials in chat.
+
+Live results: preflight **NOT RUN**; read-only two-account checks **NOT RUN**; authenticated write-policy checks **NOT RUN**. No workflow run URL exists for this inspection. Synthetic cleanup and profile/reminder restoration are **NOT EXERCISED** because no live tests were started. No database records, Auth users, credentials, RLS policies or protection settings were changed.
+
+After the private mapping is confirmed, recheck current main/configuration, dispatch the existing workflow with the exact approved project ref, and inspect all three stages and cleanup before declaring Phase 21D complete. Existing public-launch gates remain in place.
