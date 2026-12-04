@@ -1,6 +1,6 @@
 # AETHR Development Progress
 
-Updated December 1, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
+Updated December 5, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
 
 ## Implemented and merged — Phases 1–20
 
@@ -57,12 +57,11 @@ Updated December 1, 2026. This file summarizes verified repository and staging s
 - The post-merge main deployment on the dedicated staging Vercel project reached `READY`.
 - This is implementation readiness only. The Vercel token and four disposable-account GitHub secrets still need to be configured by the project owner, and two disposable accounts plus synthetic fixtures across all 13 tables are still required before real Auth/Data API verification.
 
-### Latest read-only staging check
-- `auth.users`: 1 account; 1 email-confirmed account; 0 accounts with a recorded successful sign-in.
-- `public.profiles`: 1 profile.
-- `public.meal_entries`: 0 rows.
-- The existing account has not been verified as a disposable test account. Do not sign in as it, modify it, or treat it as Account A until its owner confirms it is safe for testing.
-- Deployed app checks: `/login` returned HTTP 200; `/manifest.webmanifest` returned HTTP 200; the dashboard request resolved to the sign-in page in the available fetch check. The protected staging app is not a substitute for the manual GitHub preflight.
+### Latest documented staging inventory
+- The staging runbook's later read-only inventory records 3 Auth accounts.
+- Two accounts each appear to have synthetic fixtures in all 13 application tables; a third account has no application fixtures.
+- The two populated accounts have **not** been matched to the protected GitHub test-account secrets or confirmed by the owner as disposable. Do not sign in with them or run write tests until that confirmation is made.
+- The account inventory and fixtures are not sufficient proof of isolation. The protected Auth/Data API workflow must still verify the exact configured accounts.
 
 ### Remaining gates
 1. Confirm or create **two disposable staging-only Auth accounts**. Do not use real personal accounts or personal health data.
@@ -84,15 +83,39 @@ Updated December 1, 2026. This file summarizes verified repository and staging s
 **Passing GitHub CI and staging SQL checks do not certify the live website or production.**
 
 
-## Phase 22 — API request hardening (implementation in review)
+## Phase 22 — API request hardening (merged and verified)
 
-This code-only phase adds a shared streamed request-body reader and applies it to account-mutating API routes. It does not change Supabase schema, staging data, production settings or deployment credentials.
+Merged to `main` as commit `180c467e40c27b6e652fd1033a2d355cc2d53c1c`.
 
-- A bounded byte reader enforces actual streamed size limits instead of trusting only the optional `Content-Length` header.
-- JSON parsing now requires `application/json`, valid UTF-8 and valid JSON, with route-specific byte ceilings.
-- Same-origin checks now protect activity create/delete, AI meal parse/confirm, AI transcription, saved-food/recipe create/delete, saved-food logging, reminders, wellness create/delete and account deletion.
-- Audio uploads are size-limited before multipart parsing, then validated again by file size and media type before AI transcription.
-- Authenticated API responses are marked `private, no-store` and `Vary: Cookie` in middleware to prevent shared-cache reuse.
-- Regression tests cover valid/invalid JSON, oversized payloads, malformed lengths, invalid UTF-8, CSRF-guard coverage, bounded audio parsing and API cache headers.
+- Bounded streamed request-body reads enforce actual byte limits.
+- JSON endpoints require the expected content type, valid UTF-8 and valid JSON.
+- Same-origin checks protect authenticated account-mutating API routes.
+- Multipart audio uploads are size-limited before parsing and validated again before transcription.
+- Authenticated API responses use `Cache-Control: private, no-store` and `Vary: Cookie`.
+- Regression coverage includes malformed/oversized bodies, CSRF-guard coverage, audio parsing and API cache headers.
 
-**Status:** implementation branch `phase-22-api-hardening-review`; awaiting CI and code review. No merge or live staging write test has been claimed. The protected Phase 21 staging workflow remains a separate manual gate requiring two confirmed disposable accounts and their protected GitHub secrets.
+**Status:** merged. This code-only phase did not change Supabase schema, staging data, production settings or credentials. It does not replace Phase 21's live staging verification.
+
+## Phase 23 — staging write-verifier repair (merged and verified)
+
+Merged to `main` as commit `d76455787a137d6959591a51088c086d5c891e37`.
+
+- Corrected the forged-insert verifier helper references to the declared `expectSpoofedInsertDenied()` function.
+- Confirmed one helper declaration, seven call sites and no stale helper-name references.
+- Added a regression test to prevent the mismatch from returning.
+- GitHub Actions passed SQL policy tests, dependency audits, verifier syntax, unit tests, TypeScript, production build, and mobile/server smoke checks.
+- The Vercel status check for the commit reported success.
+
+**Status:** merged and CI-verified. No authenticated staging write workflow or production database operation was run as part of this phase.
+
+## Phase 21D — remaining live staging verification gate
+
+The Phase 21C/21D verifier code is present and CI-checked, but live authenticated Data API write-policy verification remains unrun.
+
+- The latest staging runbook inventory records two accounts with synthetic fixtures across all 13 tables and a third account without fixtures.
+- The two populated accounts have not been confirmed as disposable by the project owner or matched to the protected GitHub environment secrets.
+- The protected environment variables/secrets and Vercel automation secret have not been independently verified.
+- Do not run the manual workflow or write verifier until both account identities are confirmed disposable staging-only accounts and all required protected secrets are configured.
+- No credentials should be shared in chat.
+
+**Current blocker:** owner confirmation of the two intended disposable accounts and confirmation that the protected GitHub environment is configured.
