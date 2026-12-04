@@ -14,8 +14,8 @@ describe("Phase 21C authenticated Data API write assertions", () => {
       "utf8",
     );
     expect(source).toContain("async function expectSpoofedInsertDenied(");
-    expect(source).toMatch(/\\bexpectSpoofedInsertDenied\\s*\\(/);
-    expect(source).not.toMatch(/\\bexpectSpoofedInsert\\s*\\(/);
+    expect(source).toContain("expectSpoofedInsertDenied(");
+    expect(source).not.toContain("expectSpoofedInsert(");
   });
 
   it("accepts an explicit PostgreSQL RLS WITH CHECK denial", () => {
