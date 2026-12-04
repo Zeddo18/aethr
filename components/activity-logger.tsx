@@ -86,10 +86,27 @@ export function ActivityLogger() {
           setPoints(samples.current);
           setMeters(traveled.current);
         },
-        () => { setMessage("Location unavailable or permission denied. Pause and save a manual activity if needed."); stopWatch(); },
+        handleGpsFailure,
         { enableHighAccuracy:true, maximumAge:0, timeout:15000 }
       );
-    } catch { setMessage("GPS tracking couldn't start."); stopWatch(); }
+    } catch { handleGpsFailure(); }
+  }
+
+  function handleGpsFailure() {
+    if (!active.current) return;
+    if (samples.current.length > 0) {
+      finish();
+      setMessage("Location became unavailable. Review and save the recorded route, or discard it to log manually.");
+      return;
+    }
+
+    stopWatch();
+    activeAt.current = null;
+    started.current = null;
+    setElapsed(0);
+    setTracking(false);
+    setPaused(false);
+    setMessage("Location is unavailable or permission was denied. You can still log the activity manually.");
   }
 
   function pause() {
@@ -104,7 +121,7 @@ export function ActivityLogger() {
   }
 
   function finish() {
-    if (!tracking) return;
+    if (!started.current) return;
     if (activeAt.current) elapsedBefore.current += Math.floor((Date.now()-activeAt.current)/1000);
     activeAt.current = null; stopWatch(); setPaused(true);
     setTracking(false); setElapsed(elapsedBefore.current);
