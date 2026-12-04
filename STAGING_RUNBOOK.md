@@ -205,3 +205,18 @@ The passing code checks do not mean the live staging Data API write verifier has
 No credentials should be pasted into ChatGPT or committed to the repository. Keep the staging environment isolated, keep Vercel deployment protection enabled, and do not use production accounts or real personal data.
 
 **Next permitted operation:** after account confirmation and protected-secret setup, run the manual workflow on `main` with project ref `qdbcdgtdkalashttdagt`. Stop immediately if the workflow reports missing fixtures, identity mismatch, or cleanup failure. Do not mark Phase 21D complete until both read-only and authenticated write-policy steps pass.
+
+## 11. Owner confirmation update — December 5, 2026
+
+The project owner has confirmed that the two fixture-populated accounts in the staging inventory are disposable staging-only test accounts. This confirmation removes the owner-disposability question, but it does **not** independently identify the accounts or prove that the protected GitHub secrets map to them.
+
+Before running the manual workflow:
+1. In GitHub repository Settings → Environments, verify that the protected `aethr-staging` environment exists and has the required protection rules.
+2. Verify that the required environment variables are set: approved staging project ref, staging Supabase URL, publishable key, staging app verification flag, staging app URL, and production app URL.
+3. Verify that the required environment secrets are set: Vercel automation bypass secret and the two disposable test accounts' email/password pairs.
+4. Verify privately that Account A and Account B secrets correspond only to the two owner-confirmed disposable staging accounts. Do not paste credentials into chat or commit them.
+5. Independently confirm the staging Supabase project ref and deployed staging app URL; never substitute production values.
+
+The GitHub integration used during this session can inspect repository files and workflow runs but does not expose a workflow-dispatch action or protected-environment secret inventory. Therefore, the manual workflow has **not** been started. Once the above checks are complete, run **Actions → Verify AETHR Staging (manual) → Run workflow** on `main`, enter the approved staging project ref `qdbcdgtdkalashttdagt`, and monitor all three stages: preflight, read-only two-account verification, and authenticated Data API write-policy verification.
+
+Stop if preflight fails, account identity does not match, fixtures are missing, or cleanup fails. Phase 21D remains incomplete until the workflow finishes successfully.
