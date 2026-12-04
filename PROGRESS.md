@@ -113,9 +113,11 @@ Merged to `main` as commit `d76455787a137d6959591a51088c086d5c891e37`.
 The Phase 21C/21D verifier code is present and CI-checked, but live authenticated Data API write-policy verification remains unrun.
 
 - The latest staging runbook inventory records two accounts with synthetic fixtures across all 13 tables and a third account without fixtures.
-- The two populated accounts have not been confirmed as disposable by the project owner or matched to the protected GitHub environment secrets.
+- The project owner has confirmed in ChatGPT that the two fixture-populated accounts are disposable staging-only test accounts.
+- Their exact identities have not been supplied in chat or independently matched to the protected GitHub environment secrets.
 - The protected environment variables/secrets and Vercel automation secret have not been independently verified.
-- Do not run the manual workflow or write verifier until both account identities are confirmed disposable staging-only accounts and all required protected secrets are configured.
+- The manual workflow has not been dispatched; the GitHub integration used for this work does not expose a workflow-dispatch action.
+- Before dispatch, verify that the protected environment is named `aethr-staging`, all required variables/secrets are configured, and the two account secrets identify only the confirmed disposable staging accounts.
 - No credentials should be shared in chat.
 
-**Current blocker:** owner confirmation of the two intended disposable accounts and confirmation that the protected GitHub environment is configured.
+**Current blocker:** protected GitHub environment configuration and identity-to-secret matching remain unverified. Do not run the write verifier until those checks are confirmed.
