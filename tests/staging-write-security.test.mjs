@@ -13,9 +13,10 @@ describe("Phase 21C authenticated Data API write assertions", () => {
       join(process.cwd(), "scripts/verify-supabase-staging-writes.mjs"),
       "utf8",
     );
-    expect(source).toContain("async function expectSpoofedInsertDenied(");
-    expect(source).toContain("expectSpoofedInsertDenied(");
-    expect(source).not.toContain("expectSpoofedInsert(");
+    const helperReferences = source.match(/\bexpectSpoofedInsertDenied\s*\(/g) ?? [];
+    const staleHelperReferences = source.match(/\bexpectSpoofedInsert\s*\(/g) ?? [];
+    expect(helperReferences).toHaveLength(8); // one declaration plus seven call sites
+    expect(staleHelperReferences).toHaveLength(0);
   });
 
   it("accepts an explicit PostgreSQL RLS WITH CHECK denial", () => {

@@ -181,3 +181,27 @@ The Phase 22 implementation branch adds defense-in-depth protections to state-ch
 - Authenticated API responses carry `Cache-Control: private, no-store` and `Vary: Cookie`.
 
 The code changes are covered by unit tests and the normal CI build. They do not replace the manual Phase 21 staging Data API test. Do not use real account credentials or production records to validate them. Wait for the Phase 22 pull request's checks to pass before merging.
+
+## 10. Phase 22–23 code status and current gate
+
+### Phase 22 — API request hardening
+- Merged to `main` as `180c467e40c27b6e652fd1033a2d355cc2d53c1c`.
+- Account-mutating API routes now use same-origin checks and bounded request-body parsing.
+- Authenticated API responses are marked private and non-cacheable.
+- Unit tests, TypeScript, production build and repository CI passed for the merged implementation.
+- This was a code-only change; it did not run live staging writes or modify production resources.
+
+### Phase 23 — staging write-verifier helper repair
+- Merged to `main` as `d76455787a137d6959591a51088c086d5c891e37`.
+- The write verifier declares `expectSpoofedInsertDenied()` and uses that helper at all seven forged-insert call sites.
+- Static inspection found one declaration, seven call sites and no stale `expectSpoofedInsert()` references.
+- The regression test now asserts the expected helper-reference count.
+- GitHub Actions passed SQL policy tests, dependency audits, staging-verifier syntax, unit tests, TypeScript, production build and mobile/server smoke checks.
+- The Vercel status check for the commit reported success.
+
+### Phase 21D — live verification is still gated
+The passing code checks do not mean the live staging Data API write verifier has run. The two fixture-populated staging accounts described in Section 3 must first be explicitly confirmed by the project owner as disposable staging-only accounts and matched to the protected GitHub environment secrets. Do not infer account identity from the presence of fixtures.
+
+No credentials should be pasted into ChatGPT or committed to the repository. Keep the staging environment isolated, keep Vercel deployment protection enabled, and do not use production accounts or real personal data.
+
+**Next permitted operation:** after account confirmation and protected-secret setup, run the manual workflow on `main` with project ref `qdbcdgtdkalashttdagt`. Stop immediately if the workflow reports missing fixtures, identity mismatch, or cleanup failure. Do not mark Phase 21D complete until both read-only and authenticated write-policy steps pass.
