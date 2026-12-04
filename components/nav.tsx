@@ -45,8 +45,7 @@ export function Nav({ name }: { name: string }) {
 
       {/* Mobile bottom bar */}
       <nav aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-paper/95 backdrop-blur md:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+        className="mobile-tab-bar fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-paper/95 backdrop-blur md:hidden">
         {ITEMS.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
             className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${active(href) ? "font-semibold text-accent" : "text-muted"}`}>

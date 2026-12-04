@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Mic, Send, Sparkles } from "lucide-react";
 
@@ -17,6 +17,7 @@ export function AiFoodAssistant({ date }: { date: string }) {
   const upload = useRef<HTMLInputElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const microphone = useRef<MediaStream | null>(null);
+  const microphoneRequest = useRef<symbol | null>(null);
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState("");
   const [image, setImage] = useState("");
@@ -30,6 +31,15 @@ export function AiFoodAssistant({ date }: { date: string }) {
   const [foods, setFoods] = useState<Food[]>([]);
   const [suggestions, setSuggestions] = useState<Candidate[][]>([]);
   const [chosen, setChosen] = useState<number[]>([]);
+
+  useEffect(() => () => {
+    microphoneRequest.current = null;
+    const current = recorder.current;
+    recorder.current = null;
+    if (current?.state === "recording") current.stop();
+    microphone.current?.getTracks().forEach(track => track.stop());
+    microphone.current = null;
+  }, []);
 
   async function photo(file?: File) {
     if (!file) return;
@@ -47,22 +57,42 @@ export function AiFoodAssistant({ date }: { date: string }) {
   }
 
   async function toggleVoice() {
-    if (recording) { recorder.current?.stop(); setRecording(false); return; }
+    if (recorder.current) {
+      if (recorder.current.state === "recording") recorder.current.stop();
+      return;
+    }
+    if (microphoneRequest.current) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setError("Voice recording isn't supported in this browser. Type your meal instead.");
       return;
     }
+    const request = Symbol();
+    microphoneRequest.current = request;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (microphoneRequest.current !== request) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       microphone.current = stream;
       const mime = ["audio/mp4", "audio/webm"].find(type => MediaRecorder.isTypeSupported(type));
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       recorder.current = rec;
       const chunks: Blob[] = [];
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      rec.onerror = () => { setError("Could not capture audio."); microphone.current?.getTracks().forEach(t => t.stop()); setRecording(false); };
+      rec.onerror = () => {
+        if (recorder.current !== rec) return;
+        recorder.current = null;
+        microphone.current = null;
+        stream.getTracks().forEach(track => track.stop());
+        setError("Could not capture audio. Type your meal instead.");
+        setRecording(false);
+      };
       rec.onstop = async () => {
-        microphone.current?.getTracks().forEach(t => t.stop());
+        if (recorder.current !== rec) return;
+        recorder.current = null;
+        microphone.current = null;
+        stream.getTracks().forEach(track => track.stop());
         setRecording(false);
         setBusy(true);
         try {
@@ -82,8 +112,13 @@ export function AiFoodAssistant({ date }: { date: string }) {
       setRecording(true);
       setError("");
     } catch {
+      if (microphoneRequest.current !== request) return;
+      recorder.current = null;
       microphone.current?.getTracks().forEach(t => t.stop());
-      setError("Microphone permission was denied or the recorder is unavailable.");
+      microphone.current = null;
+      setError("Microphone permission was denied or the recorder is unavailable. Type your meal instead.");
+    } finally {
+      if (microphoneRequest.current === request) microphoneRequest.current = null;
     }
   }
 

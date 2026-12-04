@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh md:pl-64">
       <Nav name={name} />
-      <main className="mx-auto max-w-3xl px-5 pb-28 pt-8 md:pb-12"
+      <main className="app-content mx-auto max-w-3xl px-5 pb-28 pt-8 md:pb-12"
         style={{ paddingTop: "max(2rem, env(safe-area-inset-top))" }}>
         {children}
       </main>

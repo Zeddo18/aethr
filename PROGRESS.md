@@ -121,3 +121,36 @@ The Phase 21C/21D verifier code is present and CI-checked, but live authenticate
 - No credentials should be shared in chat.
 
 **Current blocker:** protected GitHub environment configuration and identity-to-secret matching remain unverified. Do not run the write verifier until those checks are confirmed.
+
+## Phase 24 — iPhone readiness audit
+
+Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from main at `f8fc94b1f84e0a6a896d126cef74c75b129bd917`. This phase covers local fixes and verification. Physical iPhone and live staging acceptance are still pending.
+
+### Fixed and regression-tested
+
+- Added a mobile path from Today to Profile and a Sign out button on Profile.
+- Reserved space for the iPhone safe-area insets and the fixed tab bar so content and keyboard focus can scroll clear of it.
+- A GPS denial or failure stops the timer and unlocks manual entry. Previously entered manual values stay intact when no route points were recorded. A partial route remains available for review.
+- Voice recording stops when leaving the screen. A late microphone grant is discarded, and a cancelled or failed recorder cannot send its audio for transcription.
+
+### Source audit findings
+
+| Area | Reviewed behavior and open work |
+| --- | --- |
+| Navigation and accessibility | Main tabs expose the current page, shared inputs have labels and shared styles include a focus indicator. Check narrow portrait layouts, landscape, enlarged text, contrast and VoiceOver on-device. |
+| Authentication and profile | Sign-in, registration, confirmation callback, sign-out and profile saving are present. No password-reset flow was found. Verify those flows on staging and confirm that session expiry returns users to sign-in. |
+| Food and camera | Manual meal logging, saved foods, recipes and manual barcode entry are present. The barcode scanner depends on browser support and shows a manual fallback for unavailable or denied camera access. The diary supports adding and deleting entries and lacks an in-place edit flow. Meal deletion errors can be silently ignored. |
+| Gym | Session, set and template actions are present. Some mutations, including set removal and finishing a workout, ignore database errors. Verify history and failed saves on staging. |
+| Running | Manual entry is available without location access. Private routes require explicit save. Verify GPS prompts, interruption and capture quality on physical Safari. |
+| Recovery | The journal has save/delete feedback and owner-filtered data access. Verify persistence and network-failure messages with a staging account. |
+| Privacy and isolation | Export requires authentication, scopes all 13 app tables to the owner and fails closed on missing data. Deletion uses a same-origin guard, typed confirmation and password reauthentication. Live cross-account behavior, Safari download handling and disposable-account deletion still need verification. |
+
+### Local verification
+
+- `npm ci` completed with the locked dependencies.
+- `npm test` passed all 106 tests in 21 files. The four new regressions check source wiring and styles.
+- `tsc --noEmit --incremental false` and `npm run build` passed. The build used placeholder Supabase settings.
+- `npm run verify:smoke` passed all 60 localhost checks, including install metadata, signed-out redirects and JSON API denials.
+- The separate CI PostgreSQL checks and GitHub CI on the Phase 24 changes were not run. The workspace has no Docker or PostgreSQL CLI available. No changes were merged.
+
+No live database, RLS, deployment or account settings changed. Phase 21D remains **BLOCKED** until live staging security verification succeeds.
