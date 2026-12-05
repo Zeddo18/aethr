@@ -154,3 +154,13 @@ Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from
 - The separate CI PostgreSQL checks and GitHub CI on the Phase 24 changes were not run. The workspace has no Docker or PostgreSQL CLI available. No changes were merged.
 
 No live database, RLS, deployment or account settings changed. Phase 21D remains **BLOCKED** until live staging security verification succeeds.
+
+## Phase 25 — Food diary and gym reliability
+
+- Added in-place editing for meals. The form starts with the saved food name, meal, quantity, calories and macros. Edits keep the original entry and diary day.
+- Food deletion, set removal and workout completion now require a confirmed affected row before showing success. Pending forms block duplicate submissions and rejected saves keep the entered values available for retry.
+- Workout history distinguishes unavailable set totals from zero sets. Successful workout changes refresh history and progress. Failed template links trigger cleanup of the newly created template, with explicit feedback if cleanup cannot be confirmed.
+- Local Vitest passed 122 tests across 24 files. The new tests exercise successful and failed database responses with mocks, ownership filters, repeated completion and the form submission lock. TypeScript passed.
+- The production build passed with placeholder Supabase settings. All 60 local HTTP smoke checks passed.
+
+No live database or RLS changes were made. Phase 21D remains **BLOCKED** until live staging security verification succeeds.

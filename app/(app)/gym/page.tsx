@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { Dumbbell, CheckCircle2, Trash2 } from "lucide-react";
-import { StartWorkout, SetEntry, RestTimer, TemplateEntry } from "@/components/gym";
-import { deleteSet, finishWorkout, startFromTemplate } from "./actions";
+import { Dumbbell } from "lucide-react";
+import { StartWorkout, SetEntry, RestTimer, TemplateEntry, WorkoutAction } from "@/components/gym";
+import { MutationFeedback } from "@/components/mutation-feedback";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Gym · AETHR" };
@@ -22,9 +22,9 @@ export default async function GymPage() {
   ]);
   const sessions = (sessionsResult.data ?? []) as Session[];
   const ids = sessions.map(s => s.id);
-  const { data: setsData } = ids.length ? await db.from("workout_sets")
+  const { data: setsData, error: setsError } = ids.length ? await db.from("workout_sets")
     .select("id,session_id,exercise_name,set_number,repetitions,weight_kg")
-    .eq("user_id", user.id).in("session_id", ids).order("created_at") : { data: [] };
+    .eq("user_id", user.id).in("session_id", ids).order("created_at") : { data: [], error: null };
   const sets = (setsData ?? []) as SetRecord[];
   const active = sessions.filter(s => !s.finished_at);
   const completed = sessions.filter(s => !!s.finished_at);
@@ -46,12 +46,13 @@ export default async function GymPage() {
         <p className="mt-2 text-sm text-muted">Log your sets, track training consistency, and take recovery days when needed.</p>
       </header>
 
-      {sessionsResult.error && <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-red-400">
-        Workout tables are missing or unavailable. Apply supabase/phase4.sql in the Supabase SQL editor.
+      {(sessionsResult.error || setsError) && <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-red-400">
+        Couldn&apos;t load all workout history. Reload to try again.
       </p>}
 
       <StartWorkout />
 
+      <MutationFeedback>
       {active.length > 0 && (
         <section className="space-y-4" aria-label="Active workouts">
           <h2 className="font-display text-xl font-semibold">In progress</h2>
@@ -62,10 +63,7 @@ export default async function GymPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div><h3 className="font-semibold">{session.title}</h3>
                     <p className="text-xs text-muted">Started {new Date(session.started_at).toLocaleString("en-PH", { timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"short" })}</p></div>
-                  <form action={finishWorkout}>
-                    <input name="id" type="hidden" value={session.id} />
-                    <button className="btn-ghost border border-line text-sm" type="submit"><CheckCircle2 size={17} /> Finish</button>
-                  </form>
+                  <WorkoutAction kind="finish" id={session.id} name={session.title} />
                 </div>
                 <SetEntry sessionId={session.id} suggestedNames={suggestions} lastExercise={list.at(-1)?.exercise_name} />
                 <RestTimer />
@@ -75,9 +73,7 @@ export default async function GymPage() {
                       <p className="truncate text-sm font-medium">{set.exercise_name} · Set {set.set_number}</p>
                       <p className="text-xs text-muted">{set.repetitions} reps × {set.weight_kg} kg</p>
                     </div>
-                    <form action={deleteSet}><input type="hidden" name="id" value={set.id} />
-                      <button type="submit" className="btn-ghost px-2" aria-label={`Delete ${set.exercise_name} set ${set.set_number}`}><Trash2 size={18}/></button>
-                    </form>
+                    <WorkoutAction kind="remove" id={set.id} name={`${set.exercise_name} set ${set.set_number}`} />
                   </li>)}
                 </ul>}
               </article>
@@ -89,28 +85,29 @@ export default async function GymPage() {
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Workout templates</h2>
         <TemplateEntry />
+        {templatesResult.error && <p role="alert" className="text-sm text-red-400">Couldn&apos;t load workout templates. Reload to try again.</p>}
         {(templatesResult.data ?? []).length > 0 && <ul className="space-y-2">
           {(templatesResult.data ?? []).map(t => <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
             <span className="truncate font-medium">{t.name}</span>
-            <form action={startFromTemplate}><input type="hidden" name="id" value={t.id}/>
-              <button className="btn-ghost border border-line text-sm" type="submit">Start</button>
-            </form>
+            <WorkoutAction kind="start" id={t.id} name={t.name} />
           </li>)}
         </ul>}
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Recent workouts</h2>
-        {completed.length === 0 ? <p className="text-sm text-muted">No completed workouts yet.</p> :
+        {sessionsResult.error ? null : completed.length === 0 ? <p className="text-sm text-muted">No completed workouts yet.</p> :
           <ul className="space-y-2">{completed.slice(0, 20).map(s => {
             const list = sets.filter(x => x.session_id === s.id);
             return <li key={s.id} className="rounded-xl border border-line bg-surface p-4">
               <div className="flex justify-between gap-3"><strong>{s.title}</strong>
                 <span className="text-xs text-muted">{new Date(s.started_at).toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</span></div>
-              <p className="mt-1 text-sm text-muted">{list.length} logged sets · {new Set(list.map(x => x.exercise_name)).size} exercises</p>
+              <p className="mt-1 text-sm text-muted">{setsError ? "Set totals unavailable." :
+                `${list.length} logged sets · ${new Set(list.map(x => x.exercise_name)).size} exercises`}</p>
             </li>;
           })}</ul>}
       </section>
+      </MutationFeedback>
 
       {records.size > 0 && <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Best recorded weights</h2>

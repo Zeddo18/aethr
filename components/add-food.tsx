@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { addEntry } from "@/app/(app)/nutrition/actions";
-import type { FormState } from "@/app/actions";
+import { useMutationForm } from "@/components/mutation-feedback";
 
 type Hit = { name: string; kcal: number; protein: number | null; carbs: number | null; fat: number | null; source: string; basis: string };
 const r1 = (n: number) => String(Math.round(n * 10) / 10);
@@ -17,7 +17,7 @@ const scale = (h: Hit, g: number) => ({
 });
 
 export function AddFood({ date }: { date: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(addEntry, undefined);
+  const { state, action, pending, onSubmit } = useMutationForm(addEntry);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
@@ -83,7 +83,7 @@ export function AddFood({ date }: { date: string }) {
           )}
         </div>
 
-        <form action={action} className="grid grid-cols-2 gap-3">
+        <form action={action} onSubmit={onSubmit} className="grid grid-cols-2 gap-3">
           <input type="hidden" name="date" value={date} />
           <div className="col-span-2">
             <label htmlFor="name" className="label">Food</label>
