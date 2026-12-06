@@ -74,14 +74,7 @@ Updated December 6, 2026. This file summarizes verified repository and staging s
 
 **Passing GitHub CI and staging security checks do not certify production or replace physical-device acceptance.**
 
-## Still required before public launch
 
-- Complete Phase 21 real Auth/Data API and write-isolation checks.
-- Complete physical iPhone QA and accessibility/permission testing.
-- Review global AI provider budgets, privacy notice, export/deletion and backup/restore.
-- Independently verify production configuration and release checklist.
-
-**Passing GitHub CI and staging SQL checks do not certify the live website or production.**
 
 
 ## Phase 22 — API request hardening (merged and verified)
@@ -111,7 +104,7 @@ Merged to `main` as commit `d76455787a137d6959591a51088c086d5c891e37`.
 
 ## Phase 24 — iPhone readiness audit
 
-Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from main at `f8fc94b1f84e0a6a896d126cef74c75b129bd917`. This phase covers local fixes and verification. Physical iPhone and live staging acceptance are still pending.
+Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from main at `f8fc94b1f84e0a6a896d126cef74c75b129bd917`. This phase covers local fixes and verification. Physical iPhone acceptance is still pending; live staging acceptance was subsequently completed in Phase 21D.
 
 ### Fixed and regression-tested
 
@@ -130,7 +123,7 @@ Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from
 | Gym | Phase 25 added explicit failure feedback for set removal, workout completion and template operations. Verify these flows on physical Safari. |
 | Running | Manual entry is available without location access. Private routes require explicit save. Verify GPS prompts, interruption and capture quality on physical Safari. |
 | Recovery | The journal has save/delete feedback and owner-filtered data access. Verify persistence and network-failure messages with a staging account. |
-| Privacy and isolation | Export requires authentication, scopes all 13 app tables to the owner and fails closed on missing data. Deletion uses a same-origin guard, typed confirmation and password reauthentication. Live cross-account behavior, Safari download handling and disposable-account deletion still need verification. |
+| Privacy and isolation | Export requires authentication, scopes all 13 app tables to the owner and fails closed on missing data. Deletion uses a same-origin guard, typed confirmation and password reauthentication. Live two-account read/write isolation passed in Phase 21D; Safari download handling and disposable-account deletion remain to verify. |
 
 ### Local verification
 
