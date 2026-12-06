@@ -16,9 +16,9 @@ export async function requestRecovery(_: RecoveryState, form: FormData): Promise
   }
 
   const origin = (await headers()).get("origin");
-  const configuredOrigin = process.env.AETHR_AUTH_ORIGIN ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` :
-      process.env.NODE_ENV === "development" ? "http://localhost:3000" : undefined);
+  const localDevelopment = process.env.NODE_ENV === "development" &&
+    process.env.VERCEL_ENV !== "preview" && process.env.VERCEL_ENV !== "production";
+  const configuredOrigin = process.env.AETHR_AUTH_ORIGIN || (localDevelopment ? "http://localhost:3000" : undefined);
   const redirectTo = recoveryRedirect(origin, configuredOrigin);
   if (redirectTo) {
     try {

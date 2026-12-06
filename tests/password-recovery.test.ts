@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GET } from "../app/auth/callback/route";
 import { requestRecovery, updateRecoveredPassword } from "../app/(auth)/recovery-actions";
 import { expiredRecovery, recoveryCookie, recoveryRedirect } from "../lib/password-recovery";
@@ -14,6 +14,7 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.client }));
 
 const app = "https://app.example.test";
+const staging = "https://aethr-staging.vercel.app";
 const code = "sample-code";
 const pending = `code=${code}&sb_flow_id=sample-flow`;
 function fields(values: Record<string, string>) {
@@ -26,6 +27,9 @@ const update = (confirmation = password) => updateRecoveredPassword(undefined, f
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("VERCEL_ENV", undefined);
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", undefined);
   vi.stubEnv("AETHR_AUTH_ORIGIN", app);
   mocks.origin.mockReturnValue(app);
   mocks.client.mockResolvedValue({ auth: {
@@ -36,6 +40,8 @@ beforeEach(() => {
   mocks.exchange.mockResolvedValue({ data: { session: {}, redirectType: "recovery" }, error: null });
   mocks.signOut.mockResolvedValue({ error: null });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 it.each(["", "missing-at.example", "two words@example.test"])("rejects invalid email before calling Auth", async email => {
   expect(await requestRecovery(undefined, fields({ email }))).toHaveProperty("error");
@@ -58,6 +64,63 @@ it("returns the same message on success, provider errors, and a thrown provider 
 it.each(["https://wrong.example.test", null])("does not use an untrusted request origin", async origin => {
   mocks.origin.mockReturnValue(origin);
   expect(await requestRecovery(undefined, fields({ email: "person@example.test" }))).toHaveProperty("message");
+  expect(mocks.reset).not.toHaveBeenCalled();
+});
+
+it("rejects a Vercel Preview request when only the project production hostname is configured", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", new URL(staging).hostname);
+  vi.stubEnv("AETHR_AUTH_ORIGIN", undefined);
+  mocks.origin.mockReturnValue(staging);
+  expect(await requestRecovery(undefined, fields({ email: "person@example.test" }))).toHaveProperty("message");
+  expect(mocks.client).not.toHaveBeenCalled();
+  expect(mocks.reset).not.toHaveBeenCalled();
+});
+
+it("uses the explicitly configured staging origin in Preview even when Vercel supplies another hostname", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "other.example.test");
+  vi.stubEnv("AETHR_AUTH_ORIGIN", staging);
+  mocks.origin.mockReturnValue(staging);
+  const form = fields({ email: "person@example.test", next: "https://elsewhere.example.test" });
+  expect(await requestRecovery(undefined, form)).toHaveProperty("message");
+  expect(mocks.reset).toHaveBeenCalledExactlyOnceWith("person@example.test", {
+    redirectTo: `${staging}/auth/callback?mode=recovery`,
+  });
+});
+
+it.each(["https://preview.example.test", "https://aethr-staging.vercel.app.other.test", "https://aethr-staging.vercel.app:8443"])(
+  "rejects a request that does not exactly match the canonical staging origin", async origin => {
+    vi.stubEnv("AETHR_AUTH_ORIGIN", staging);
+    mocks.origin.mockImplementation(header => header === "origin" ? origin : staging);
+    expect(await requestRecovery(undefined, fields({ email: "person@example.test" }))).toHaveProperty("message");
+    expect(mocks.origin.mock.calls).toEqual([["origin"]]);
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.reset).not.toHaveBeenCalled();
+  },
+);
+
+it("uses the localhost fallback only during local development", async () => {
+  vi.stubEnv("AETHR_AUTH_ORIGIN", undefined);
+  vi.stubEnv("NODE_ENV", "development");
+  mocks.origin.mockReturnValue("http://localhost:3000");
+  const form = fields({ email: "person@example.test" });
+  expect(await requestRecovery(undefined, form)).toHaveProperty("message");
+  expect(mocks.reset).toHaveBeenCalledExactlyOnceWith("person@example.test", {
+    redirectTo: "http://localhost:3000/auth/callback?mode=recovery",
+  });
+  mocks.reset.mockClear();
+  vi.stubEnv("VERCEL_ENV", "preview");
+  await requestRecovery(undefined, form);
+  expect(mocks.reset).not.toHaveBeenCalled();
+});
+
+it("has no implicit origin for a production build", async () => {
+  vi.stubEnv("AETHR_AUTH_ORIGIN", undefined);
+  vi.stubEnv("VERCEL_ENV", "production");
+  mocks.origin.mockReturnValue("http://localhost:3000");
+  expect(await requestRecovery(undefined, fields({ email: "person@example.test" }))).toHaveProperty("message");
+  expect(mocks.client).not.toHaveBeenCalled();
   expect(mocks.reset).not.toHaveBeenCalled();
 });
 

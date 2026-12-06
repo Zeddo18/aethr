@@ -153,3 +153,10 @@ No live database or RLS changes were made by Phase 25. Phase 21D is complete; ph
 - Local verification passed: locked dependency install, 145 Vitest tests, TypeScript, production build with placeholder configuration, and 64 localhost HTTP smoke checks.
 
 No live reset emails were sent and no production or staging accounts were changed. Live Supabase redirect configuration, email delivery, and physical iPhone acceptance remain unverified. See [the recovery setup instructions](README.md#password-recovery).
+
+### Phase 27B — Canonical staging origin
+
+- Removed the implicit Vercel hostname fallback. Preview and production require an explicit trusted origin. The localhost fallback is limited to local development.
+- Added regressions for configured staging, missing Preview and Production configuration, mismatched or untrusted requests, and local development. Rejected configurations must make no Supabase reset call.
+- Documented the staging Vercel environment and canonical alias, Supabase Site URL, and exact callback allowlist entry. Live configuration and email delivery remain manual staging checks.
+- Local verification passed: `npm ci`, 152 Vitest tests, TypeScript, the production build with placeholders, all 64 localhost smoke checks, and `git diff --check`.
