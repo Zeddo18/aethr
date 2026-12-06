@@ -165,6 +165,13 @@ Run only with two accounts confirmed to be disposable staging-only accounts. Nev
 
 ## 8. Physical iPhone QA and release gates
 
+### Password recovery setup
+
+1. In the dedicated `aethr-staging` Vercel project, set `AETHR_AUTH_ORIGIN=https://aethr-staging.vercel.app` for the applicable Preview and Production environments. Deploy the intended build with that setting.
+2. Confirm `https://aethr-staging.vercel.app` resolves to that exact deployment before testing. If a preview build is the intended target, assign the canonical alias to that build within the staging project. Keep Vercel SSO enabled.
+3. In Supabase staging project `qdbcdgtdkalashttdagt`, verify that Auth Site URL matches the canonical staging origin and that the redirect allowlist has the exact entry `https://aethr-staging.vercel.app/auth/callback`. Avoid wildcards. The matching Site URL origin permits the recovery query parameter.
+4. Use the canonical hostname and the same browser throughout a later, separately authorized delivery test. Automated checks use mocked Auth and do not demonstrate email delivery or reset-link handling on physical Safari.
+
 Phase 21D staging Auth/Data API verification is complete. The remaining acceptance work is physical-device and release review:
 
 - Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data.

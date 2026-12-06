@@ -64,6 +64,14 @@ Sign in and open `/progress` or use the **Your 28-day progress** link from the T
 
 Run `npm ci && npm test && npx tsc --noEmit && npm run build`. Real Supabase, RLS, and iPhone Safari verification remain necessary before release.
 
+### Password recovery
+
+- Set `AETHR_AUTH_ORIGIN` to the trusted app origin for each deployment. Recovery sends a request only when the browser's Origin exactly matches that origin. The only default is `http://localhost:3000` during local development. Preview and production builds require explicit configuration.
+- For staging, set `AETHR_AUTH_ORIGIN=https://aethr-staging.vercel.app` in the dedicated staging Vercel project's applicable Preview and Production environments. Test on that hostname and verify it serves the intended deployment. If testing a preview build, assign the canonical alias to that build within the dedicated staging project before testing. Keep Vercel SSO enabled.
+- In **staging Supabase Auth only**, verify that Site URL is `https://aethr-staging.vercel.app` and allowlist exactly `https://aethr-staging.vercel.app/auth/callback`. Avoid wildcard entries. The recovery link adds `?mode=recovery`, which Supabase Auth accepts on the matching Site URL origin. Keep the standard PKCE-compatible reset email link. No service-role key is used.
+- Request and open the reset link in the same browser. The callback moves the one-time code to a short-lived HttpOnly cookie and redirects to a clean URL. The update request exchanges the code using the recovery PKCE verifier and keeps the resulting session off the browser. A failed or expired exchange requires a fresh link.
+- Automated checks mock Auth. Any later delivery or device acceptance test must use approved disposable staging accounts and the verified staging origin.
+
 ## Phase 8 — Recovery & Wellness (draft)
 
 Run `supabase/phase8.sql` after the initial schema to create a private `wellness_logs` table with row-level policies.

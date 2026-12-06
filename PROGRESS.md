@@ -144,3 +144,19 @@ No live database, RLS, deployment or account settings changed by the Phase 24 co
 - The production build passed with placeholder Supabase settings. All 60 local HTTP smoke checks passed.
 
 No live database or RLS changes were made by Phase 25. Phase 21D is complete; physical iPhone acceptance and the other release gates remain open.
+
+## Phase 27 — Password recovery
+
+- Added the login recovery link, reset request form, and new password form. Valid email requests receive a generic response. Expired or missing recovery sessions offer a fresh link.
+- The recovery callback ignores user-supplied destinations and returns a fixed, same-origin redirect. The one-time code is held briefly in an HttpOnly cookie. The server exchanges it with the recovery-specific PKCE verifier and updates the password without persisting a browser login.
+- Fixed the HTTP smoke failure caused by building an absolute recovery redirect from Next.js's internal localhost URL. The smoke check requires HTTP 307 and the exact relative `/update-password` destination.
+- Local verification passed: locked dependency install, 145 Vitest tests, TypeScript, production build with placeholder configuration, and 64 localhost HTTP smoke checks.
+
+No live reset emails were sent and no production or staging accounts were changed. Live Supabase redirect configuration, email delivery, and physical iPhone acceptance remain unverified. See [the recovery setup instructions](README.md#password-recovery).
+
+### Phase 27B — Canonical staging origin
+
+- Removed the implicit Vercel hostname fallback. Preview and production require an explicit trusted origin. The localhost fallback is limited to local development.
+- Added regressions for configured staging, missing Preview and Production configuration, mismatched or untrusted requests, and local development. Rejected configurations must make no Supabase reset call.
+- Documented the staging Vercel environment and canonical alias, Supabase Site URL, and exact callback allowlist entry. Live configuration and email delivery remain manual staging checks.
+- Local verification passed: `npm ci`, 152 Vitest tests, TypeScript, the production build with placeholders, all 64 localhost smoke checks, and `git diff --check`.
