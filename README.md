@@ -64,6 +64,13 @@ Sign in and open `/progress` or use the **Your 28-day progress** link from the T
 
 Run `npm ci && npm test && npx tsc --noEmit && npm run build`. Real Supabase, RLS, and iPhone Safari verification remain necessary before release.
 
+### Password recovery
+
+- Set `AETHR_AUTH_ORIGIN` to the trusted app origin for each deployment. AETHR uses Vercel's `VERCEL_PROJECT_PRODUCTION_URL` as a fallback when present. Use HTTPS except for loopback development.
+- In the intended Supabase project, allow the exact recovery redirect `<app origin>/auth/callback?mode=recovery` and keep the existing signup callback allowlisted. Keep the standard PKCE-compatible reset email link. No service-role key is used.
+- Request and open the reset link in the same browser. The callback moves the one-time code to a short-lived HttpOnly cookie and redirects to a clean URL. The update request exchanges the code using the recovery PKCE verifier and keeps the resulting session off the browser. A failed or expired exchange requires a fresh link.
+- Automated checks mock Auth. Any later delivery or device acceptance test must use approved disposable staging accounts and the verified staging origin.
+
 ## Phase 8 — Recovery & Wellness (draft)
 
 Run `supabase/phase8.sql` after the initial schema to create a private `wellness_logs` table with row-level policies.
