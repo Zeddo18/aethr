@@ -1,5 +1,7 @@
 # AETHR Phase 20–21 — Staging integration runbook
 
+**Latest status (December 6, 2026): Phase 21D live staging verification PASSED.** See Section 10 for the run record. The earlier account-preparation notes below are historical setup instructions and are superseded by that successful run. See Section 11 for the execution record.
+
 ## 1. Verified staging environment
 
 ### Supabase
@@ -56,16 +58,14 @@ Verified previously:
 - The authenticated AI quota RPC derives the user from `auth.uid()` and is not executable by `anon`.
 - The Phase 19 SQL write-isolation suite passed against this staging database using synthetic accounts; the synthetic fixtures were cleaned up.
 
-## 3. Current Phase 21 account state
+## 3. Phase 21 account state — verified
 
-Latest read-only inspection:
-- Auth users: 3
-- Two recently created accounts each had one row in all 13 application tables.
-- A third account had no application fixtures.
+The protected Phase 21D workflow successfully authenticated the two disposable staging-only accounts and verified their separate synthetic records across all 13 application tables.
 
-The two populated accounts appear to have synthetic test fixtures, but their identities have **not** been matched to the protected GitHub environment secrets. Do not assume they are the intended disposable test accounts. Confirm that the GitHub secrets point only to dedicated staging accounts before running either verifier.
-
-The read-only verifier needs two independent Auth accounts and a separate synthetic fixture in every one of its 13 required tables. Creating accounts alone is insufficient.
+- The exact account credentials remained in the protected GitHub environment; no credentials were copied into chat, logs or repository files.
+- The workflow completed its two-account read-isolation checks and authenticated Data API write-policy checks.
+- The verifier confirmed cleanup of all temporary records and restoration of the original profile and reminder settings.
+- Do not reuse these accounts for real personal or health data. Do not expose their identities or credentials in documentation.
 
 ## 4. Protected GitHub environment requirements
 
@@ -165,10 +165,13 @@ Run only with two accounts confirmed to be disposable staging-only accounts. Nev
 
 ## 8. Physical iPhone QA and release gates
 
-Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data. Test Safari, Add to Home Screen, accessibility, camera/microphone/location permission denial, network loss, foreground-only GPS, export/deletion and backup/restore.
+Phase 21D staging Auth/Data API verification is complete. The remaining acceptance work is physical-device and release review:
 
-Public release remains blocked until Phase 21, physical iPhone QA, AI provider global budgets, privacy review and production configuration review are complete.
+- Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data.
+- Test Safari, Add to Home Screen, accessibility, camera/microphone/location permission denial, network loss, foreground-only GPS, export/deletion and backup/restore.
+- Review global AI provider budgets, privacy disclosures and production configuration.
 
+Public release remains blocked until physical iPhone QA and the remaining privacy, AI-spending, backup/restore and production configuration gates are complete.
 
 ## 9. Phase 22 — API request hardening
 
@@ -180,43 +183,33 @@ The Phase 22 implementation branch adds defense-in-depth protections to state-ch
 - Multipart audio requests are capped before `formData()` parsing; the uploaded file is separately checked for size and supported media type.
 - Authenticated API responses carry `Cache-Control: private, no-store` and `Vary: Cookie`.
 
-The code changes are covered by unit tests and the normal CI build. They do not replace the manual Phase 21 staging Data API test. Do not use real account credentials or production records to validate them. Wait for the Phase 22 pull request's checks to pass before merging.
+The code changes are covered by unit tests and the normal CI build and are merged to `main`. Phase 21D live staging verification is recorded in Section 11. Future code or schema changes may require a targeted staging rerun; use only disposable staging accounts.
 
-## 10. Phase 22–23 code status and current gate
+## 10. Phase 22–23 code status
 
 ### Phase 22 — API request hardening
 - Merged to `main` as `180c467e40c27b6e652fd1033a2d355cc2d53c1c`.
-- Account-mutating API routes now use same-origin checks and bounded request-body parsing.
+- Account-mutating API routes use same-origin checks and bounded request-body parsing.
 - Authenticated API responses are marked private and non-cacheable.
-- Unit tests, TypeScript, production build and repository CI passed for the merged implementation.
-- This was a code-only change; it did not run live staging writes or modify production resources.
+- Unit tests, TypeScript, production build and repository CI passed.
 
 ### Phase 23 — staging write-verifier helper repair
 - Merged to `main` as `d76455787a137d6959591a51088c086d5c891e37`.
-- The write verifier declares `expectSpoofedInsertDenied()` and uses that helper at all seven forged-insert call sites.
-- Static inspection found one declaration, seven call sites and no stale `expectSpoofedInsert()` references.
-- The regression test now asserts the expected helper-reference count.
-- GitHub Actions passed SQL policy tests, dependency audits, staging-verifier syntax, unit tests, TypeScript, production build and mobile/server smoke checks.
-- The Vercel status check for the commit reported success.
+- The write verifier uses the declared `expectSpoofedInsertDenied()` helper at all seven forged-insert call sites.
+- The regression test checks the helper-reference count; repository CI passed.
 
-### Phase 21D — live verification is still gated
-The passing code checks do not mean the live staging Data API write verifier has run. The two fixture-populated staging accounts described in Section 3 must first be explicitly confirmed by the project owner as disposable staging-only accounts and matched to the protected GitHub environment secrets. Do not infer account identity from the presence of fixtures.
+## 11. Verified Phase 21D execution — December 6, 2026
 
-No credentials should be pasted into ChatGPT or committed to the repository. Keep the staging environment isolated, keep Vercel deployment protection enabled, and do not use production accounts or real personal data.
+GitHub Actions [workflow run #4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) completed successfully on `main` at commit `cb0fd39696419bd32055ff0759ddb55e687ca8ec`.
 
-**Next permitted operation:** after account confirmation and protected-secret setup, run the manual workflow on `main` with project ref `qdbcdgtdkalashttdagt`. Stop immediately if the workflow reports missing fixtures, identity mismatch, or cleanup failure. Do not mark Phase 21D complete until both read-only and authenticated write-policy steps pass.
+The `verify-staging` job completed successfully, including:
 
-## 11. Owner confirmation update — December 5, 2026
+1. Staging project and deployed-app preflight.
+2. Two-account Auth and private Data API read-isolation verification across all 13 application tables.
+3. Authenticated Data API write-policy verification using disposable synthetic rows.
+4. Cleanup of temporary rows and restoration of the original profile and reminder settings.
 
-The project owner has confirmed that the two fixture-populated accounts in the staging inventory are disposable staging-only test accounts. This confirmation removes the owner-disposability question, but it does **not** independently identify the accounts or prove that the protected GitHub secrets map to them.
+No production resources were accessed. No credentials or secret values were exposed or changed. Vercel deployment protection remained enabled.
 
-Before running the manual workflow:
-1. In GitHub repository Settings → Environments, verify that the protected `aethr-staging` environment exists and has the required protection rules.
-2. Verify that the required environment variables are set: approved staging project ref, staging Supabase URL, publishable key, staging app verification flag, staging app URL, and production app URL.
-3. Verify that the required environment secrets are set: Vercel automation bypass secret and the two disposable test accounts' email/password pairs.
-4. Verify privately that Account A and Account B secrets correspond only to the two owner-confirmed disposable staging accounts. Do not paste credentials into chat or commit them.
-5. Independently confirm the staging Supabase project ref and deployed staging app URL; never substitute production values.
+**Phase 21D status: COMPLETE.** A future rerun must remain manual, use `main`, the protected `aethr-staging` environment and disposable staging-only accounts. Stop on any preflight, isolation, write-policy, cleanup or restoration failure.
 
-The GitHub integration used during this session can inspect repository files and workflow runs but does not expose a workflow-dispatch action or protected-environment secret inventory. Therefore, the manual workflow has **not** been started. Once the above checks are complete, run **Actions → Verify AETHR Staging (manual) → Run workflow** on `main`, enter the approved staging project ref `qdbcdgtdkalashttdagt`, and monitor all three stages: preflight, read-only two-account verification, and authenticated Data API write-policy verification.
-
-Stop if preflight fails, account identity does not match, fixtures are missing, or cleanup fails. Phase 21D remains incomplete until the workflow finishes successfully.
