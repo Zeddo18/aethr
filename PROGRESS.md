@@ -1,6 +1,6 @@
 # AETHR Development Progress
 
-Updated December 5, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
+Updated December 6, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
 
 ## Implemented and merged — Phases 1–20
 
@@ -45,33 +45,34 @@ Updated December 5, 2026. This file summarizes verified repository and staging s
 - The Vercel project has only the staging Supabase URL and public publishable key configured as `NEXT_PUBLIC_*` variables. No service-role key or OpenAI key was found in the listed project environment variables.
 - The staging Supabase Auth Site URL and `/auth/callback` redirect were saved by the user; this setting has not been independently read back through the available Supabase management interface.
 
-## Phase 21 — real Auth/Data API integration (in progress)
+## Phase 21 — real Auth/Data API integration (complete)
 
-### Phase 21 — protected staging preflight code (merged)
+### Protected staging preflight and environment
 
-- PR #21 merged to main as `563c5acffd4ec563b1abc04617aadf5f8307d0d9`.
-- GitHub Actions now passes the project-scoped Vercel automation bypass secret as the `x-vercel-protection-bypass` header to the validated staging origin for GET-only app checks. The token is not placed in URLs or logs.
-- Vercel SSO protection remains enabled; no deployment protection settings were weakened.
-- Regression tests cover header-only token delivery, normal query strings, missing token behavior and malformed header values.
-- PR CI passed: SQL policy tests, dependency audits, 82 unit tests, TypeScript, production build and mobile/server smoke checks.
-- The post-merge main deployment on the dedicated staging Vercel project reached `READY`.
-- This is implementation readiness only. The Vercel token and four disposable-account GitHub secrets still need to be configured by the project owner, and two disposable accounts plus synthetic fixtures across all 13 tables are still required before real Auth/Data API verification.
+- PR #21 added the manual, protected staging preflight and was merged to `main`.
+- The dedicated non-production targets are Supabase project `qdbcdgtdkalashttdagt` and Vercel project `aethr-staging` at `https://aethr-staging.vercel.app`.
+- The workflow uses the GitHub environment `aethr-staging` and keeps Vercel SSO/deployment protection enabled. The bypass secret is sent only in the preflight request header and is not placed in URLs or logs.
+- The staging database has the reviewed schema and phase migrations through Phase 20. All 13 public application tables have RLS enabled; anonymous table and sequence privileges were revoked.
 
-### Latest documented staging inventory
-- The staging runbook's later read-only inventory records 3 Auth accounts.
-- Two accounts each appear to have synthetic fixtures in all 13 application tables; a third account has no application fixtures.
-- The two populated accounts have **not** been matched to the protected GitHub test-account secrets or confirmed by the owner as disposable. Do not sign in with them or run write tests until that confirmation is made.
-- The account inventory and fixtures are not sufficient proof of isolation. The protected Auth/Data API workflow must still verify the exact configured accounts.
+### Phase 21D — live Auth/Data API verification (passed)
 
-### Remaining gates
-1. Confirm or create **two disposable staging-only Auth accounts**. Do not use real personal accounts or personal health data.
-2. Configure the protected GitHub environment `aethr-staging` with the non-secret staging identity variables, the Vercel automation bypass secret, and four account credential secrets listed in `STAGING_RUNBOOK.md`. The GitHub environment's current settings could not be inspected with the available integration, so they remain unverified. Keep Vercel SSO protection enabled.
-3. Seed separate synthetic fixtures for both users in all 13 application tables. The current Auth count alone is not enough for the read-only verifier to pass.
-4. Run the manual `Verify AETHR Staging (manual)` workflow on `main` with the exact approved project ref. It signs in both accounts, independently verifies both sessions, checks own/cross-account/anonymous SELECT visibility and signs out locally. It does not mutate application rows.
-5. Separately complete real Data API write-policy verification using disposable fixtures. Do not run destructive tests on real or production accounts.
-6. Complete physical iPhone Safari, Add to Home Screen, permissions, accessibility, recovery and backup/restore QA.
+- GitHub Actions workflow **Verify AETHR Staging (manual)** run [#4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) completed successfully on December 6, 2026.
+- Verified commit: `cb0fd39696419bd32055ff0759ddb55e687ca8ec` (`main`).
+- The workflow's preflight, two-account read-isolation check, authenticated write-policy check, and cleanup/restoration steps all completed successfully.
+- Read isolation passed across all 13 application tables using the two disposable staging accounts.
+- Authenticated write isolation passed using disposable synthetic rows.
+- The verifier confirmed temporary rows were removed and the original profile and reminder settings were restored.
+- No production resources were accessed. No production database, credentials, secret values, or deployment-protection settings were changed.
 
-**Current blocker:** two confirmed disposable test accounts, their protected GitHub secrets, and per-table synthetic fixtures are not yet available/verified. No credentials should be sent in chat.
+**Status:** Phase 21D is complete. Do not repeat the live write verifier unless a future code/schema change requires a new staging acceptance run; if rerun, use only the protected workflow and disposable staging accounts.
+
+## Still required before public launch
+
+- Complete physical iPhone Safari and Add to Home Screen QA, including accessibility and camera/microphone/location permission handling.
+- Review global AI provider budgets, privacy notice, export/deletion behavior and backup/restore.
+- Independently verify production configuration and complete the remaining release checklist.
+
+**Passing GitHub CI and staging security checks do not certify production or replace physical-device acceptance.**
 
 ## Still required before public launch
 
@@ -108,20 +109,6 @@ Merged to `main` as commit `d76455787a137d6959591a51088c086d5c891e37`.
 
 **Status:** merged and CI-verified. No authenticated staging write workflow or production database operation was run as part of this phase.
 
-## Phase 21D — remaining live staging verification gate
-
-The Phase 21C/21D verifier code is present and CI-checked, but live authenticated Data API write-policy verification remains unrun.
-
-- The latest staging runbook inventory records two accounts with synthetic fixtures across all 13 tables and a third account without fixtures.
-- The project owner has confirmed in ChatGPT that the two fixture-populated accounts are disposable staging-only test accounts.
-- Their exact identities have not been supplied in chat or independently matched to the protected GitHub environment secrets.
-- The protected environment variables/secrets and Vercel automation secret have not been independently verified.
-- The manual workflow has not been dispatched; the GitHub integration used for this work does not expose a workflow-dispatch action.
-- Before dispatch, verify that the protected environment is named `aethr-staging`, all required variables/secrets are configured, and the two account secrets identify only the confirmed disposable staging accounts.
-- No credentials should be shared in chat.
-
-**Current blocker:** protected GitHub environment configuration and identity-to-secret matching remain unverified. Do not run the write verifier until those checks are confirmed.
-
 ## Phase 24 — iPhone readiness audit
 
 Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from main at `f8fc94b1f84e0a6a896d126cef74c75b129bd917`. This phase covers local fixes and verification. Physical iPhone and live staging acceptance are still pending.
@@ -139,8 +126,8 @@ Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from
 | --- | --- |
 | Navigation and accessibility | Main tabs expose the current page, shared inputs have labels and shared styles include a focus indicator. Check narrow portrait layouts, landscape, enlarged text, contrast and VoiceOver on-device. |
 | Authentication and profile | Sign-in, registration, confirmation callback, sign-out and profile saving are present. No password-reset flow was found. Verify those flows on staging and confirm that session expiry returns users to sign-in. |
-| Food and camera | Manual meal logging, saved foods, recipes and manual barcode entry are present. The barcode scanner depends on browser support and shows a manual fallback for unavailable or denied camera access. The diary supports adding and deleting entries and lacks an in-place edit flow. Meal deletion errors can be silently ignored. |
-| Gym | Session, set and template actions are present. Some mutations, including set removal and finishing a workout, ignore database errors. Verify history and failed saves on staging. |
+| Food and camera | Phase 25 added in-place meal editing and confirmed-row/error handling for food deletion. Camera and barcode behavior still require physical Safari acceptance. |
+| Gym | Phase 25 added explicit failure feedback for set removal, workout completion and template operations. Verify these flows on physical Safari. |
 | Running | Manual entry is available without location access. Private routes require explicit save. Verify GPS prompts, interruption and capture quality on physical Safari. |
 | Recovery | The journal has save/delete feedback and owner-filtered data access. Verify persistence and network-failure messages with a staging account. |
 | Privacy and isolation | Export requires authentication, scopes all 13 app tables to the owner and fails closed on missing data. Deletion uses a same-origin guard, typed confirmation and password reauthentication. Live cross-account behavior, Safari download handling and disposable-account deletion still need verification. |
@@ -151,9 +138,9 @@ Reviewed `IPHONE_QA.md`, `RELEASE_CHECKLIST.md`, and the application source from
 - `npm test` passed all 106 tests in 21 files. The four new regressions check source wiring and styles.
 - `tsc --noEmit --incremental false` and `npm run build` passed. The build used placeholder Supabase settings.
 - `npm run verify:smoke` passed all 60 localhost checks, including install metadata, signed-out redirects and JSON API denials.
-- The separate CI PostgreSQL checks and GitHub CI on the Phase 24 changes were not run. The workspace has no Docker or PostgreSQL CLI available. No changes were merged.
+- PR #30 was subsequently merged. Its GitHub Actions run passed on the exact PR commit; the reported checks included 106 Vitest tests, TypeScript, production build, 60 HTTP smoke checks, simulated PostgreSQL policy tests and dependency audits.
 
-No live database, RLS, deployment or account settings changed. Phase 21D remains **BLOCKED** until live staging security verification succeeds.
+No live database, RLS, deployment or account settings changed by the Phase 24 code work. Phase 21D was subsequently completed by protected staging workflow run #4; physical iPhone acceptance remains pending.
 
 ## Phase 25 — Food diary and gym reliability
 
@@ -163,4 +150,4 @@ No live database, RLS, deployment or account settings changed. Phase 21D remains
 - Local Vitest passed 122 tests across 24 files. The new tests exercise successful and failed database responses with mocks, ownership filters, repeated completion and the form submission lock. TypeScript passed.
 - The production build passed with placeholder Supabase settings. All 60 local HTTP smoke checks passed.
 
-No live database or RLS changes were made. Phase 21D remains **BLOCKED** until live staging security verification succeeds.
+No live database or RLS changes were made by Phase 25. Phase 21D is complete; physical iPhone acceptance and the other release gates remain open.
