@@ -1,6 +1,6 @@
 # AETHR Phase 17 / 21 — iPhone and Staging Acceptance Checklist
 
-**Status:** Automated local browser smoke checks are implemented. The dedicated staging database and Vercel app are provisioned. Real two-account Auth/Data API verification and physical iPhone Safari testing are **not completed**.
+**Status:** Automated local browser smoke checks are implemented. The dedicated staging database and Vercel app are provisioned. Real two-account Auth/Data API read and write isolation passed in protected workflow run [#4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) on December 6, 2026. Physical iPhone Safari testing remains **pending**.
 
 AETHR is an iPhone-first fitness and wellness journal. Use **only synthetic data** in the verified non-production staging project. Never use production accounts or real health/location data.
 
@@ -15,11 +15,11 @@ The current dedicated staging targets are:
 The staging schema and migrations through `supabase/phase20.sql` have already been applied. **Do not replay migrations** against this existing database. Check current migration history before any future schema changes. All 13 public application tables have RLS enabled; anonymous table and sequence privileges were revoked.
 
 Before real integration testing:
-- [ ] Confirm/create two disposable staging Auth accounts A and B. The existing single confirmed account has not been verified as disposable; do not use it without confirmation.
-- [ ] Configure the protected GitHub `aethr-staging` environment variables and secrets from `STAGING_RUNBOOK.md`.
-- [ ] Create separate synthetic fixture records for both users in all 13 required tables, preserving foreign-key ownership.
-- [ ] Run the manual GitHub **Verify AETHR Staging (manual)** workflow and retain its pass/fail result.
-- [ ] Complete separate real Data API write-policy checks with disposable users only.
+- [x] Two disposable staging-only Auth accounts A and B were verified by protected workflow run #4.
+- [x] The protected `aethr-staging` environment configuration was used successfully by workflow run #4; secret values were not exposed.
+- [x] Separate synthetic fixtures for both users were verified across all 13 application tables.
+- [x] Manual workflow run [#4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) passed.
+- [x] Authenticated Data API write-policy checks passed with disposable staging accounts; cleanup and profile/reminder restoration also passed.
 - [ ] Review Supabase backup/recovery options before any destructive account-deletion test.
 
 ## 2. iPhone Safari — navigation and install
@@ -67,4 +67,4 @@ Record actual device model, iOS/Safari version, test account labels (never passw
 
 ## What GitHub Actions actually verifies
 
-`npm run verify:smoke` starts only a local built Next.js test server. It checks login/registration HTML, mobile viewport and installation metadata, public manifest/icons, logged-out redirects, logged-out API HTTP 401 JSON, no-store responses, and security headers. It uses placeholder Supabase values and does **not** authenticate real users or contact the intended live AETHR project. The manual Phase 21 staging workflow performs real Auth and read-only Data API checks only after its protected credentials and synthetic fixtures are configured. Passing GitHub CI is not completion of actual iPhone testing.
+`npm run verify:smoke` starts only a local built Next.js test server. It checks login/registration HTML, mobile viewport and installation metadata, public manifest/icons, logged-out redirects, logged-out API HTTP 401 JSON, no-store responses, and security headers. It uses placeholder Supabase values and does **not** authenticate real users or contact the intended live AETHR project. The manual Phase 21 staging workflow performs real Auth, two-account read isolation across all 13 application tables, authenticated write-policy checks and cleanup/restoration. Protected workflow run #4 passed. Passing staging verification is not completion of actual physical iPhone testing.
