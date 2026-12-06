@@ -1,5 +1,7 @@
 # AETHR launch readiness — release gates
 
+**Phase 21D staging verification completed December 6, 2026:** [protected workflow run #4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) passed preflight, two-account read isolation across all 13 application tables, authenticated write isolation, cleanup and restoration on main commit `cb0fd39696419bd32055ff0759ddb55e687ca8ec`. This does not clear the remaining physical iPhone, privacy, AI-spending, backup/restore or production-release gates.
+
 **Current state: NOT CLEARED FOR PUBLIC LAUNCH.**
 A successful GitHub Actions build is one gate, not proof of secure, functioning, end-to-end production behavior.
 
@@ -68,7 +70,7 @@ This checklist is an operational artifact, not an assertion that items have been
 - [ ] Identify the **correct AETHR Supabase project** before any schema changes. Multiple connected projects exist; do not guess the target.
 - [ ] Apply/verify missing SQL migrations in a staging project after backup review.
 - [ ] Run `supabase/verify_security.sql` in the confirmed project as a **read-only** RLS/grants inventory.
-- [ ] Validate real Auth/Data API behavior using two independent authenticated test accounts and one logged-out request.
+- [x] Validate real Auth/Data API read and write isolation with two disposable staging accounts; protected workflow run #4 passed across all 13 application tables. Physical-device acceptance remains separate.
 - [ ] Re-run Supabase Security Advisor; investigate any warnings, then test iPhone Safari end to end.
 
 The CI PostgreSQL JWT context is simulated. Passing those tests does **not** prove live Supabase Auth, Data API grants, or the project-specific migration state is correct. See `tests/db/README.md`.
@@ -76,11 +78,11 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 ## 8. Phase 14 — Real Supabase Auth/Data API staging validation
 
 - [x] Add a fail-closed, read-only Auth/Data API verifier and automated mock regression tests.
-- [ ] Identify **the correct AETHR staging Supabase project ref**; the currently active connected project has unrelated `decks` and `notes` tables, and the other project is inactive.
+- [x] Identify and provision the dedicated AETHR staging Supabase project (`qdbcdgtdkalashttdagt`).
 - [ ] Audit the confirmed project's actual schema, RLS and grants using `supabase/verify_security.sql` and Supabase Security Advisor.
 - [ ] Confirm that the two test accounts have complete, separate synthetic fixture records in all 13 AETHR data tables.
-- [ ] Run `node --env-file=.env.staging.local scripts/verify-supabase-staging.mjs` against that verified staging target. A missing table or fixture is **not a pass**.
-- [ ] Manually verify cross-account INSERT, UPDATE and DELETE restrictions through actual Auth/Data API sessions, and test iPhone Safari login, data privacy, and permissions.
+- [x] Run the protected real-staging Auth/Data API verification; workflow run #4 passed preflight and two-account read isolation.
+- [x] Verify authenticated cross-account write isolation through actual staging Auth/Data API sessions; workflow run #4 passed. [ ] Physical iPhone Safari login, data privacy and permissions remain pending.
 
 **Automated CI does not contact the user's Supabase project.** See `STAGING_SECURITY.md`. No live database has been migrated by this phase.
 
@@ -114,9 +116,9 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [x] Add a reproducible local production-build HTTP smoke test for routing, API privacy, installation metadata, icons and security response headers.
 - [x] Ensure the PWA manifest can be fetched while logged out and protected APIs return JSON 401 (not HTML redirects).
 - [x] Add `IPHONE_QA.md` with structured real-device acceptance and staging test steps.
-- [ ] Identify the **correct AETHR** staging Supabase project. Neither connected project's identity is verified as AETHR.
-- [ ] Deploy an isolated, non-production staging instance with correctly configured Auth redirect URLs and **server-only** secrets.
-- [ ] Verify a real two-user staging session: each user can see only their own records, and deleted test accounts cannot sign back in.
+- [x] Identify the dedicated AETHR staging Supabase project.
+- [x] Deploy the isolated non-production AETHR staging app and configure its staging Auth redirect URLs and protected environment.
+- [x] Verify two-user staging read and write isolation; workflow run #4 passed. Deleted-account/re-login acceptance remains part of the separate physical/staging release checklist.
 - [ ] Complete real iPhone Safari and Add to Home Screen testing, including camera/microphone/GPS permission denial, offline failures and accessibility.
 - [ ] Review the complete `IPHONE_QA.md` acceptance checklist and record evidence before production release.
 
@@ -127,10 +129,10 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [x] Add a read-only 18-check migration, grants and RLS schema inventory; check it in disposable PostgreSQL CI.
 - [x] Add fail-closed, HTTPS-only staging app identity and unauthenticated routing preflight with regression tests.
 - [x] Add a manual GitHub Actions workflow limited to `main`, protected `aethr-staging` environment settings, approved project ref and two independent staging-only Auth accounts.
-- [ ] Confirm the real **AETHR** staging Supabase project; the currently connected active project has unrelated tables, and the other is paused.
-- [ ] Establish a distinct HTTPS staging app (no connected Vercel project named AETHR was found). Configure only the correct, independently verified Supabase URL and public key.
+- [x] Confirm the dedicated AETHR staging Supabase project.
+- [x] Establish the distinct HTTPS AETHR staging app and configure the approved staging Supabase URL and public key.
 - [ ] Set GitHub environment required reviewers, project-ref variables and test-only credentials as described in `STAGING_RUNBOOK.md`; do not paste them into chat or PRs.
-- [ ] After staging migrations and synthetic fixtures are prepared, manually run **Verify AETHR Staging (manual)** from `main` and capture a passing run.
+- [x] Run **Verify AETHR Staging (manual)** from `main`; protected workflow run #4 passed and is linked above.
 - [ ] Execute all real iPhone and read/write data isolation tests from `IPHONE_QA.md` before public release.
 
 **Only read-only project metadata was inspected while developing Phase 18. No live migrations, deployments or real-account changes were made.**
@@ -141,7 +143,20 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [x] Add CI-only UPDATE and DELETE denial checks for all 13 account-owned tables.
 - [x] Test that account A cannot reassign owned rows to account B, including template, workout-session and GPS parent relationships.
 - [x] Run all tests against synthetic users in a disposable PostgreSQL service with explicit table grants and transaction rollback.
-- [ ] Run the separate real Supabase Data API staging workflow once the correct AETHR staging project is identified and configured.
-- [ ] Validate live INSERT, UPDATE and DELETE isolation with two synthetic staging accounts; CI simulation does not certify live Auth/Data API behavior.
+- [x] Run the separate real Supabase Data API staging workflow; protected workflow run #4 passed.
+- [x] Validate live authenticated write isolation with two disposable staging accounts; protected workflow run #4 passed. CI simulation alone is not treated as live verification.
 
 **No real account or live database is touched by the Phase 19 CI test.**
+
+
+## 14. Phase 21D — live staging verification evidence
+
+- [x] Protected staging preflight passed.
+- [x] Two-account read isolation passed across all 13 application tables.
+- [x] Authenticated write-policy isolation passed using disposable synthetic records.
+- [x] Temporary rows were removed and original profile/reminder settings were restored.
+- [x] No production resources were accessed; deployment protection remained enabled.
+
+Evidence: [GitHub Actions run #4](https://github.com/Zeddo18/aethr/actions/runs/47589253964), main commit `cb0fd39696419bd32055ff0759ddb55e687ca8ec`.
+
+Still open: physical iPhone Safari and Add to Home Screen acceptance, accessibility and permission checks, global AI provider budgets, privacy review, backup/restore and production configuration review.
