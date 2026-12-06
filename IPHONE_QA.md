@@ -4,7 +4,7 @@
 
 AETHR is an iPhone-first fitness and wellness journal. Use **only synthetic data** in the verified non-production staging project. Never use production accounts or real health/location data.
 
-## 1. Verified staging project and test-account preparation
+## 1. Verified staging project and completed test-account preparation
 
 The current dedicated staging targets are:
 - Supabase project ref: `qdbcdgtdkalashttdagt` (Singapore).
@@ -14,7 +14,7 @@ The current dedicated staging targets are:
 
 The staging schema and migrations through `supabase/phase20.sql` have already been applied. **Do not replay migrations** against this existing database. Check current migration history before any future schema changes. All 13 public application tables have RLS enabled; anonymous table and sequence privileges were revoked.
 
-Before real integration testing:
+Staging integration status:
 - [x] Two disposable staging-only Auth accounts A and B were verified by protected workflow run #4.
 - [x] The protected `aethr-staging` environment configuration was used successfully by workflow run #4; secret values were not exposed.
 - [x] Separate synthetic fixtures for both users were verified across all 13 application tables.
