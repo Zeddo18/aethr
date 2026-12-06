@@ -80,7 +80,7 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [x] Add a fail-closed, read-only Auth/Data API verifier and automated mock regression tests.
 - [x] Identify and provision the dedicated AETHR staging Supabase project (`qdbcdgtdkalashttdagt`).
 - [ ] Audit the confirmed project's actual schema, RLS and grants using `supabase/verify_security.sql` and Supabase Security Advisor.
-- [ ] Confirm that the two test accounts have complete, separate synthetic fixture records in all 13 AETHR data tables.
+- [x] Confirm two disposable staging accounts have separate synthetic fixture records in all 13 application tables; protected workflow run #4 passed.
 - [x] Run the protected real-staging Auth/Data API verification; workflow run #4 passed preflight and two-account read isolation.
 - [x] Verify authenticated cross-account write isolation through actual staging Auth/Data API sessions; workflow run #4 passed. [ ] Physical iPhone Safari login, data privacy and permissions remain pending.
 
@@ -133,7 +133,7 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [x] Establish the distinct HTTPS AETHR staging app and configure the approved staging Supabase URL and public key.
 - [ ] Set GitHub environment required reviewers, project-ref variables and test-only credentials as described in `STAGING_RUNBOOK.md`; do not paste them into chat or PRs.
 - [x] Run **Verify AETHR Staging (manual)** from `main`; protected workflow run #4 passed and is linked above.
-- [ ] Execute all real iPhone and read/write data isolation tests from `IPHONE_QA.md` before public release.
+- [ ] Complete the physical iPhone Safari acceptance tests in `IPHONE_QA.md` before public release. Live staging read/write isolation is complete and recorded in Section 14.
 
 **Only read-only project metadata was inspected while developing Phase 18. No live migrations, deployments or real-account changes were made.**
 
