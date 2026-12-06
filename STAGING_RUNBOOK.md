@@ -1,5 +1,7 @@
 # AETHR Phase 20–21 — Staging integration runbook
 
+**Latest status (December 6, 2026): Phase 21D live staging verification PASSED.** See Section 10 for the run record. The earlier account-preparation notes below are historical setup instructions and are superseded by that successful run.
+
 ## 1. Verified staging environment
 
 ### Supabase
@@ -56,16 +58,14 @@ Verified previously:
 - The authenticated AI quota RPC derives the user from `auth.uid()` and is not executable by `anon`.
 - The Phase 19 SQL write-isolation suite passed against this staging database using synthetic accounts; the synthetic fixtures were cleaned up.
 
-## 3. Current Phase 21 account state
+## 3. Phase 21 account state — verified
 
-Latest read-only inspection:
-- Auth users: 3
-- Two recently created accounts each had one row in all 13 application tables.
-- A third account had no application fixtures.
+The protected Phase 21D workflow successfully authenticated the two disposable staging-only accounts and verified their separate synthetic records across all 13 application tables.
 
-The two populated accounts appear to have synthetic test fixtures, but their identities have **not** been matched to the protected GitHub environment secrets. Do not assume they are the intended disposable test accounts. Confirm that the GitHub secrets point only to dedicated staging accounts before running either verifier.
-
-The read-only verifier needs two independent Auth accounts and a separate synthetic fixture in every one of its 13 required tables. Creating accounts alone is insufficient.
+- The exact account credentials remained in the protected GitHub environment; no credentials were copied into chat, logs or repository files.
+- The workflow completed its two-account read-isolation checks and authenticated Data API write-policy checks.
+- The verifier confirmed cleanup of all temporary records and restoration of the original profile and reminder settings.
+- Do not reuse these accounts for real personal or health data. Do not expose their identities or credentials in documentation.
 
 ## 4. Protected GitHub environment requirements
 
@@ -165,10 +165,13 @@ Run only with two accounts confirmed to be disposable staging-only accounts. Nev
 
 ## 8. Physical iPhone QA and release gates
 
-Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data. Test Safari, Add to Home Screen, accessibility, camera/microphone/location permission denial, network loss, foreground-only GPS, export/deletion and backup/restore.
+Phase 21D staging Auth/Data API verification is complete. The remaining acceptance work is physical-device and release review:
 
-Public release remains blocked until Phase 21, physical iPhone QA, AI provider global budgets, privacy review and production configuration review are complete.
+- Use `IPHONE_QA.md` with a physical iPhone and synthetic staging data.
+- Test Safari, Add to Home Screen, accessibility, camera/microphone/location permission denial, network loss, foreground-only GPS, export/deletion and backup/restore.
+- Review global AI provider budgets, privacy disclosures and production configuration.
 
+Public release remains blocked until physical iPhone QA and the remaining privacy, AI-spending, backup/restore and production configuration gates are complete.
 
 ## 9. Phase 22 — API request hardening
 
@@ -182,7 +185,22 @@ The Phase 22 implementation branch adds defense-in-depth protections to state-ch
 
 The code changes are covered by unit tests and the normal CI build. They do not replace the manual Phase 21 staging Data API test. Do not use real account credentials or production records to validate them. Wait for the Phase 22 pull request's checks to pass before merging.
 
-## 10. Phase 22–23 code status and current gate
+## 10. Verified Phase 21D execution — December 6, 2026
+
+GitHub Actions [workflow run #4](https://github.com/Zeddo18/aethr/actions/runs/47589253964) completed successfully on `main` at commit `cb0fd39696419bd32055ff0759ddb55e687ca8ec`.
+
+The `verify-staging` job completed successfully, including:
+
+1. Staging project and deployed-app preflight.
+2. Two-account Auth and private Data API read-isolation verification across all 13 application tables.
+3. Authenticated Data API write-policy verification using disposable synthetic rows.
+4. Cleanup of temporary rows and restoration of the original profile and reminder settings.
+
+No production resources were accessed. No credentials or secret values were exposed or changed. Vercel deployment protection remained enabled.
+
+**Phase 21D status: COMPLETE.** A future rerun must remain manual, use `main`, the protected `aethr-staging` environment and disposable staging-only accounts. Stop on any preflight, isolation, write-policy, cleanup or restoration failure.
+
+
 
 ### Phase 22 — API request hardening
 - Merged to `main` as `180c467e40c27b6e652fd1033a2d355cc2d53c1c`.
