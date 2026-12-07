@@ -191,3 +191,12 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added a Vitest regression that reads the actual Tailwind tokens and shared CSS, computes WCAG relative luminance, and enforces the border, placeholder and focus-ring thresholds.
 - These are source-level color-pair measurements, not a full WCAG conformance claim. Physical iPhone rendering, enlarged text, VoiceOver, keyboard and touch behavior remain to be checked on device.
 - No database migration, live data change, new paid service, or production setting was introduced.
+
+## Phase 29A — Backup and restore readiness
+
+- Confirmed the connected Supabase organization is on the Free plan. Supabase's current documentation states automatic daily database backups are provided for Pro, Team and Enterprise plans; Free projects should use manual exports. PITR is a paid add-on and was not enabled.
+- Added `BACKUP_RESTORE_RUNBOOK.md` describing the supported Supabase CLI logical-export process, encrypted handling for sensitive dumps, the distinction between database dumps and AETHR's 13-table JSON export, platform configuration that must be rebuilt separately, and isolated staging-only restore requirements.
+- Added source-level regression tests to prevent the runbook from claiming that a backup or restore already exists, treating an application export as a database backup, or directing a restore over the current staging project.
+- The Supabase CLI dump workflow requires Docker. The user previously reported WSL2/virtualization unavailable on their Windows computer; therefore no local dump was run. No backup inventory is exposed by the available project-management integration.
+- No backup was created, no restore was attempted, no new project or paid add-on was created, no migration was applied, and no staging or production data/settings were changed.
+- **Status:** runbook and tests prepared; actual backup and restore drill remain open. Do not claim a recovery point or recovery time until a real isolated restore has been completed.
