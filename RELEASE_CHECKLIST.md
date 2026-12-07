@@ -44,7 +44,8 @@ A successful GitHub Actions build is one gate, not proof of secure, functioning,
 - [ ] Test "Add to Home Screen" manifest, icons, viewport safe areas, and back navigation.
 - [ ] Test camera, microphone and GPS permissions denied, revoked, and unavailable.
 - [ ] Confirm geolocation does not claim background accuracy while Safari is locked or backgrounded.
-- [ ] Verify touch controls, keyboard focus, text contrast and VoiceOver labels.
+- [x] Add source-level theme contrast regression tests for 3:1 shared borders, 4.5:1 placeholders and visible focus rings.
+- [ ] Verify rendered touch controls, keyboard focus, text contrast and VoiceOver labels on a physical iPhone.
 - [ ] Check no personal or GPS location data is publicly visible or included in shared analytics.
 
 ## 5. Reliability and operations
