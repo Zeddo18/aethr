@@ -84,7 +84,7 @@ export function AccountPrivacySettings() {
         <p className="mt-2 text-sm text-muted">
           Your personal records belong to you. You can download a copy or request permanent account deletion.
         </p>
-        <Link href="/privacy" className="mt-2 inline-flex text-sm font-medium text-accent underline-offset-4 hover:underline">
+        <Link href="/privacy" className="mt-2 inline-flex min-h-6 items-center text-sm font-medium text-accent underline-offset-4 hover:underline">
           Read the privacy notice
         </Link>
       </div>
