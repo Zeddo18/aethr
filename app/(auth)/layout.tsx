@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <OrbitLine className="mb-8 mt-5 h-6 w-full" />
       {children}
       <div className="mt-8 border-t border-line pt-4 text-center text-sm text-muted">
-        <Link href="/privacy" className="underline-offset-4 hover:text-accent hover:underline">
+        <Link href="/privacy" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-accent hover:underline">
           Privacy notice
         </Link>
       </div>
