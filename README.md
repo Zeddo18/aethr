@@ -131,6 +131,10 @@ Data exports cover 13 user-owned tables, including personal GPS route coordinate
 
 **Deletion remains disabled (HTTP 503) unless the verified server deployment has a private `SUPABASE_SERVICE_ROLE_KEY`.** Do not expose that key publicly or configure it against an unverified Supabase project. Backups, third-party provider logs and other retention controls still need separate documentation. See `ACCOUNT_PRIVACY.md` for full details, limitations and staging-only verification requirements.
 
+## Backup and restore readiness
+
+See [`BACKUP_RESTORE_RUNBOOK.md`](BACKUP_RESTORE_RUNBOOK.md) for the current Free-plan limitations, safe manual logical export steps, encrypted-file handling and staging-only restore-drill requirements. No backup or restore has yet been performed.
+
 ## Phase 17 — Mobile readiness and integration smoke tests
 
 The AETHR CI workflow now boots the **built Next.js app** and checks unauthenticated route protection, JSON API errors, public PWA manifest/icons, mobile viewport settings and security headers via `npm run verify:smoke`. Middleware has also been updated so the install manifest loads without signing in, while signed-out API requests receive HTTP 401 JSON rather than a login HTML redirect.
