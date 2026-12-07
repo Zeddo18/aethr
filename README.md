@@ -72,6 +72,10 @@ Run `npm ci && npm test && npx tsc --noEmit && npm run build`. Real Supabase, RL
 - Request and open the reset link in the same browser. The callback moves the one-time code to a short-lived HttpOnly cookie and redirects to a clean URL. The update request exchanges the code using the recovery PKCE verifier and keeps the resulting session off the browser. A failed or expired exchange requires a fresh link.
 - Automated checks mock Auth. Any later delivery or device acceptance test must use approved disposable staging accounts and the verified staging origin.
 
+### Privacy notice
+
+A public, source-aligned privacy notice is available at [`/privacy`](https://aethr-staging.vercel.app/privacy). It describes the current profile, nutrition, fitness, wellness and optional GPS data flows; Supabase, Vercel, OpenAI and Open Food Facts processing; and the current export, deletion, retention, age-eligibility and contact limitations. It is a product disclosure, not a legal-compliance certification. Review and update it whenever app behavior or providers change.
+
 ## Phase 8 — Recovery & Wellness (draft)
 
 Run `supabase/phase8.sql` after the initial schema to create a private `wellness_logs` table with row-level policies.
