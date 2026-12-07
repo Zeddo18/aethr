@@ -154,7 +154,7 @@ export default function PrivacyNoticePage() {
         This notice should be reviewed whenever AETHR's features, providers, deployment settings or
         data practices change. It does not replace a jurisdiction-specific legal review.
         <div className="mt-4">
-          <Link href="/login" className="font-medium text-accent underline-offset-4 hover:underline">
+          <Link href="/login" className="inline-flex min-h-6 items-center font-medium text-accent underline-offset-4 hover:underline">
             Return to sign in
           </Link>
         </div>
