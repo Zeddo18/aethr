@@ -39,7 +39,7 @@ describe("Phase 28B shared dark-theme accessibility contrast", () => {
   });
 
   it("keeps the visible focus ring distinguishable on both app surfaces", () => {
-    const focus = css.match(/:focus-visible\\s*\\{\\s*outline:\\s*2px solid (#[0-9a-fA-F]{6})/);
+    const focus = css.match(/:focus-visible\s*\{\s*outline:\s*2px solid (#[0-9a-fA-F]{6})/);
     expect(focus).not.toBeNull();
     const ring = focus![1];
     expect(contrast(ring, colorToken("paper"))).toBeGreaterThanOrEqual(3);
