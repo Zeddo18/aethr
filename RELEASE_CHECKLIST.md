@@ -163,3 +163,16 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 Evidence: [GitHub Actions run #4](https://github.com/Zeddo18/aethr/actions/runs/47589253964), main commit `cb0fd39696419bd32055ff0759ddb55e687ca8ec`.
 
 Still open: physical iPhone Safari and Add to Home Screen acceptance, accessibility and permission checks, global AI provider budgets, privacy review, backup/restore and production configuration review.
+
+## 15. Phase 29A — Backup and restore readiness
+
+- [x] Confirm the connected Supabase organization plan and document the current Free-plan backup limitations.
+- [x] Document the Supabase CLI manual logical export workflow and sensitive-file handling.
+- [x] Distinguish the AETHR JSON export from a full database backup and identify platform configuration/Storage exclusions.
+- [x] Require a separate isolated restore target; prohibit restore drills over current staging or production.
+- [x] Add CI regression tests for the runbook's safety claims.
+- [ ] Create and verify an encrypted manual backup. This requires a trusted Docker-capable environment and privately supplied staging database connection details.
+- [ ] Complete a restore drill into a separately approved disposable target; confirm cost before creating any hosted project.
+- [ ] Decide backup destination, retention, cadence, recovery point objective and recovery time objective. These are operator decisions and are intentionally not invented here.
+
+**Current result:** documentation and tests only. No backup or restore was performed. See `BACKUP_RESTORE_RUNBOOK.md`.
