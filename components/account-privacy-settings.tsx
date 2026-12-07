@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Download, Trash2, ShieldCheck } from "lucide-react";
 import { DELETE_CONFIRMATION } from "@/lib/account-security";
@@ -83,6 +84,9 @@ export function AccountPrivacySettings() {
         <p className="mt-2 text-sm text-muted">
           Your personal records belong to you. You can download a copy or request permanent account deletion.
         </p>
+        <Link href="/privacy" className="mt-2 inline-flex text-sm font-medium text-accent underline-offset-4 hover:underline">
+          Read the privacy notice
+        </Link>
       </div>
 
       <div className="space-y-2">
