@@ -55,7 +55,9 @@ A successful GitHub Actions build is one gate, not proof of secure, functioning,
 - [ ] Enable deployment error monitoring with private-data scrubbing and a tested incident response plan.
 - [ ] Test backup, restore, and data-export workflows before enabling real users.
 - [ ] Test network outage/failure handling; offline food, gym and GPS logging must not be claimed until implemented.
-- [ ] Prepare a privacy notice, contact channel and clear feature limitations.
+- [x] Publish a source-aligned privacy notice at `/privacy` covering current data categories, providers, GPS, export/deletion and known limits.
+- [ ] Publish a monitored privacy contact and complete age-eligibility/guardian-consent and jurisdiction-specific legal review.
+- [ ] Confirm provider-log and backup-retention practices; update the notice when confirmed.
 - [ ] Run staging tests with test accounts and non-sensitive demonstration records.
 
 ## 6. Release sign-off

@@ -57,6 +57,14 @@ async function main() {
   const loginHtml = await login.text();
   check("Login screen loads", login.status === 200 && loginHtml.includes("Sign in"));
   check("Login links to password recovery", loginHtml.includes('href="/forgot-password"'));
+  check("Login links to the privacy notice", loginHtml.includes('href="/privacy"'));
+  const privacy = await request("/privacy");
+  const privacyHtml = await privacy.text();
+  check("Privacy notice is publicly accessible", privacy.status === 200 &&
+    privacyHtml.includes("AETHR Privacy Notice"));
+  check("Privacy notice identifies current providers and limitations",
+    privacyHtml.includes("OpenAI") && privacyHtml.includes("Open Food Facts") &&
+    privacyHtml.includes("HTTP 503"));
   const forgotPassword = await request("/forgot-password");
   check("Password reset request page is public", forgotPassword.status === 200 &&
     (await forgotPassword.text()).includes("Send reset link"));

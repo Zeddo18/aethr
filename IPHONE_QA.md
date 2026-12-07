@@ -33,6 +33,7 @@ Test on a physical iPhone using Safari, including ordinary browser and Add to Ho
 - [ ] At increased iOS text sizes, key controls remain readable, keyboard focus is visible and inputs do not cause accidental zoom.
 - [ ] Verify page navigation, back/forward, session expiry and sign-out. Check that the login page is accessible after logout.
 - [ ] Use VoiceOver and keyboard/switch controls where available; buttons and inputs have useful names and focus order.
+- [ ] Open `/privacy` while signed out; confirm it loads without redirecting, remains readable at increased text sizes and its links are keyboard/VoiceOver accessible.
 
 ## 3. Real staging feature flows
 

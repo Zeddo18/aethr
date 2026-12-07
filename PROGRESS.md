@@ -1,6 +1,6 @@
 # AETHR Development Progress
 
-Updated December 6, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
+Updated December 7, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
 
 ## Implemented and merged — Phases 1–20
 
@@ -152,7 +152,7 @@ No live database or RLS changes were made by Phase 25. Phase 21D is complete; ph
 - Fixed the HTTP smoke failure caused by building an absolute recovery redirect from Next.js's internal localhost URL. The smoke check requires HTTP 307 and the exact relative `/update-password` destination.
 - Local verification passed: locked dependency install, 145 Vitest tests, TypeScript, production build with placeholder configuration, and 64 localhost HTTP smoke checks.
 
-No live reset emails were sent and no production or staging accounts were changed. Live Supabase redirect configuration, email delivery, and physical iPhone acceptance remain unverified. See [the recovery setup instructions](README.md#password-recovery).
+The user later reported completing the six-step desktop reset flow with a disposable staging account: request the email, open its link in the same browser, set a new password and sign in. This is user-reported manual acceptance, not independently observed automation. The Supabase Auth URL configuration remains user-confirmed because the management integration cannot read it back. No production account or database was changed. See [the recovery setup instructions](README.md#password-recovery).
 
 ### Phase 27B — Canonical staging origin
 
@@ -168,4 +168,16 @@ No live reset emails were sent and no production or staging accounts were change
 - Static source review used WCAG 2.2 AA as an external reference because the project checklist requires accessibility review. The recovery pages use the shared semantic auth layout, a page-level heading, native keyboard-operable inputs/links/buttons, explicit labels, 48px fields/buttons, and a 44px back link. The shared 2px focus ring has measured contrast of 9.06:1 against the input surface. Primary text pairs measured at least 6.48:1 against the dark surfaces.
 - Broader shared-style findings remain outside this password-recovery patch: the shared field border has 1.23:1 contrast against its surface, and the shared 70%-opacity placeholder color measures 3.80:1 on that surface. Recovery inputs do not use placeholders. These shared design tokens need a separate UI-wide review.
 - Physical iPhone Safari, VoiceOver, enlarged-text, keyboard, and real-device focus behavior remain unverified. This source review is not a WCAG conformance certification.
-- GitHub CI is pending for the follow-up commit; do not treat the prior run #98 as validation of these latest edits.
+- The final Phase 27C commit was included in PR #33. The PR was squash-merged to `main` on December 7, 2026 as `3b467c17290ad50cdf72bd9a1d278c7a65033ae4`. Post-merge GitHub Actions run [#47839342514](https://github.com/Zeddo18/aethr/actions/runs/47839342514) passed; the matching Vercel `aethr-staging` main deployment reached READY and the canonical staging alias points to it.
+- The six-step desktop password-recovery flow was user-reported as successful on a prior staging build. Physical iPhone Safari, VoiceOver, enlarged-text and real-device focus checks remain pending. This source review is not a WCAG conformance certification.
+- No production app, production database, or production credentials were changed.
+
+## Phase 28A — Public privacy notice and data transparency
+
+- Added a public `/privacy` page and linked it from authentication pages and Settings → Account and privacy. The route is explicitly public while private app routes remain protected.
+- The notice is based on the current source: account/profile fields; nutrition, workout, activity, optional GPS, wellness and reminder records; Supabase authentication/database; Vercel hosting; OpenAI meal-analysis text/photos and voice transcription; and Open Food Facts search/barcode requests, including food names passed from AI parsing to nutrition lookup.
+- Disclosed that GPS is foreground-only and a route is stored only when the user saves the activity; photo/audio inputs are sent to the selected AI provider when those features are invoked; and provider retention is not controlled or guaranteed by AETHR.
+- Disclosed that the 13-table JSON export excludes provider logs, infrastructure backups, authentication credentials and internal quota counters. The current staging deployment has no server-only Supabase administrator key, so account deletion fails closed with HTTP 503 and does not delete accounts.
+- Recorded unresolved public-launch items instead of inventing answers: no published privacy contact, no minimum-age or guardian-consent flow, and no confirmed provider-log/backup retention schedule. The notice is not a legal-compliance certification.
+- Added Vitest source-alignment tests and local HTTP smoke checks for public access, provider disclosure, GPS behavior and the deletion limitation.
+- No new paid service, Supabase migration, live database change, account mutation, service-role key, or production change was introduced. Physical iPhone readability and legal/privacy review remain pending.

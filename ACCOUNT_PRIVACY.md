@@ -56,3 +56,11 @@ This implementation supports **email-and-password users**. If additional authent
 - [ ] Test settings download, file handling, VoiceOver, mobile layout and iPhone Safari permissions.
 
 **No live AETHR database, account, or deployment was modified to build Phase 16.** This is production-code preparation, not an assertion of verified live data deletion.
+
+## Public privacy notice and current deployment limits
+
+The app publishes a plain-language notice at [`/privacy`](https://aethr-staging.vercel.app/privacy). It is based on the current source code and describes account/profile data, nutrition and workout records, optional GPS routes, wellness entries, reminder settings, OpenAI and Open Food Facts requests, Supabase storage and Vercel hosting.
+
+The current AETHR staging Vercel project does not list a server-only Supabase administrator key. As a result, the account deletion route fails closed with HTTP 503 and does not delete an account. Do not describe account deletion as available until the key is configured only on the server, the staging target is reconfirmed, and the complete deletion flow is tested with disposable staging accounts.
+
+AETHR has not yet published a monitored privacy contact, an age-eligibility/guardian-consent policy, or a complete provider-log and backup-retention schedule. These are public-launch blockers, not facts to fill with assumptions. The notice must be updated when those decisions are made or app data flows change.
