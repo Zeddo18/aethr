@@ -37,6 +37,6 @@ describe("Phase 29A backup and restore readiness", () => {
   it("does not represent this documentation phase as a live backup or restore", () => {
     expect(runbook).toContain("No database backup was created");
     expect(runbook).toContain("no Supabase migration was applied");
-    expect(runbook).toContain("No staging or production data/settings were changed.");
+    expect(runbook).toContain("no staging or production data/settings were changed.");
   });
 });
