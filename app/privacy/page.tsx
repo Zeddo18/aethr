@@ -64,7 +64,7 @@ export default function PrivacyNoticePage() {
           <li><strong>Supabase:</strong> provides account authentication and the database where AETHR account records are stored.</li>
           <li><strong>Vercel:</strong> hosts the AETHR web application and deployment. Hosting infrastructure may process technical request and diagnostic information.</li>
           <li><strong>OpenAI:</strong> when you request AI meal analysis, AETHR sends the meal description and any selected food photo to the OpenAI API. When you request voice transcription, AETHR sends the recording to the transcription API. Do not include information you do not want processed by that provider.</li>
-          <li><strong>Open Food Facts:</strong> food search sends the search term, and barcode lookup sends the barcode, to retrieve product and nutrition information.</li>
+          <li><strong>Open Food Facts:</strong> food search sends the search term, barcode lookup sends the barcode, and AI meal analysis may send the identified food names for nutrition lookup.</li>
         </ul>
         <p className="text-sm leading-6 text-muted">
           The current app code does not save the uploaded AI photo or voice recording as a separate
