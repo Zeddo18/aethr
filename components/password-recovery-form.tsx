@@ -23,6 +23,8 @@ export function RecoveryRequestForm() {
 
 export function UpdatePasswordForm() {
   const [state, action, pending] = useActionState(updateRecoveredPassword, undefined);
+  const passwordInvalid = state?.fieldError === "password";
+  const confirmationInvalid = state?.fieldError === "confirmation";
   if (state?.message) return (
     <>
       <p role="status" className="text-sm text-accent">{state.message}</p>
@@ -41,15 +43,17 @@ export function UpdatePasswordForm() {
       <div>
         <label htmlFor="new-password" className="label">New password</label>
         <input id="new-password" name="password" type="password" autoComplete="new-password"
-          minLength={8} maxLength={72} className="field" required aria-describedby="password-length" />
+          minLength={8} maxLength={72} className="field" required aria-invalid={passwordInvalid}
+          aria-describedby={passwordInvalid ? "password-length password-error" : "password-length"} />
         <p id="password-length" className="mt-1 text-sm text-muted">Use 8 to 72 characters.</p>
       </div>
       <div>
         <label htmlFor="confirm-password" className="label">Confirm new password</label>
         <input id="confirm-password" name="confirmation" type="password" autoComplete="new-password"
-          minLength={8} maxLength={72} className="field" required />
+          minLength={8} maxLength={72} className="field" required aria-invalid={confirmationInvalid}
+          aria-describedby={confirmationInvalid ? "confirmation-error" : undefined} />
       </div>
-      {state?.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
+      {state?.error && <p id={state.fieldError ? `${state.fieldError}-error` : undefined} role="alert" className="text-sm text-red-400">{state.error}</p>}
       <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : "Update password"}</button>
     </form>
   );
