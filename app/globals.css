@@ -11,7 +11,7 @@
 }
 
 @layer components {
-  .field { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted/70; min-height: 48px; }
+  .field { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted; min-height: 48px; }
   .btn { @apply inline-flex items-center justify-center rounded-xl bg-accent px-5 font-semibold text-paper transition active:scale-[0.98] disabled:opacity-60; min-height: 48px; }
   .btn-ghost { @apply inline-flex items-center gap-3 rounded-xl px-3 text-muted hover:bg-surface hover:text-ink; min-height: 44px; }
   .label { @apply mb-1.5 block text-sm font-medium; }

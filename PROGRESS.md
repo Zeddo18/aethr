@@ -181,3 +181,13 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Recorded unresolved public-launch items instead of inventing answers: no published privacy contact, no minimum-age or guardian-consent flow, and no confirmed provider-log/backup retention schedule. The notice is not a legal-compliance certification.
 - Added Vitest source-alignment tests and local HTTP smoke checks for public access, provider disclosure, GPS behavior and the deletion limitation.
 - No new paid service, Supabase migration, live database change, account mutation, service-role key, or production change was introduced. Physical iPhone readability and legal/privacy review remain pending.
+- PR #34 was squash-merged on December 7, 2026 as `b8543feb2e94c1e640f2c28d708d8d1afa54176f`. Post-merge GitHub Actions run [#47842501905](https://github.com/Zeddo18/aethr/actions/runs/47842501905) passed; the `aethr-staging` main deployment reached READY and the canonical alias points to it.
+
+## Phase 28B — Shared dark-theme contrast remediation
+
+- Raised the shared `line` token from `#262833` to `#626775`. The border pair now measures 3.46:1 against `paper` (`#0B0C11`) and 3.19:1 against `surface` (`#14161F`), meeting the 3:1 non-text contrast threshold used for this source review.
+- Changed shared field placeholders from 70%-opacity muted text to the solid `muted` token. Placeholder contrast is 7.02:1 on `paper` and 6.48:1 on `surface`, above the 4.5:1 normal-text threshold.
+- The existing accent focus ring measures 9.81:1 against `paper` and 9.06:1 against `surface`; it remains unchanged.
+- Added a Vitest regression that reads the actual Tailwind tokens and shared CSS, computes WCAG relative luminance, and enforces the border, placeholder and focus-ring thresholds.
+- These are source-level color-pair measurements, not a full WCAG conformance claim. Physical iPhone rendering, enlarged text, VoiceOver, keyboard and touch behavior remain to be checked on device.
+- No database migration, live data change, new paid service, or production setting was introduced.

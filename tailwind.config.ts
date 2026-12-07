@@ -9,7 +9,7 @@ const config: Config = {
         surface: "#14161F",
         ink: "#F2EFE8",
         muted: "#9A9AA6",
-        line: "#262833",
+        line: "#626775",
         accent: "#D9B26F",
       },
       fontFamily: {
