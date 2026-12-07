@@ -160,10 +160,10 @@ it("keeps normal confirmation redirects fixed and never uses a supplied next URL
 });
 
 it("validates password length and confirmation before consuming the recovery code", async () => {
-  expect(await update("mismatch")).toEqual({ error: "The passwords do not match." });
+  expect(await update("mismatch")).toEqual({ error: "The passwords do not match.", fieldError: "confirmation" });
   for (const invalid of ["short", "x".repeat(73)]) {
     expect(await updateRecoveredPassword(undefined, fields({ password: invalid, confirmation: invalid })))
-      .toHaveProperty("error");
+      .toEqual({ error: "Use 8 to 72 characters for your new password.", fieldError: "password" });
   }
   expect(mocks.set).not.toHaveBeenCalled();
   expect(mocks.client).not.toHaveBeenCalled();
