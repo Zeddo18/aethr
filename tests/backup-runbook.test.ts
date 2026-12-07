@@ -9,7 +9,7 @@ describe("Phase 29A backup and restore readiness", () => {
   it("does not claim automatic backups or PITR on the current Free plan", () => {
     expect(runbook).toContain("**Free** plan");
     expect(runbook).toContain("No backup schedule, encrypted backup copy, restore test");
-    expect(runbook).toContain("PITR is a paid add-on");
+    expect(runbook).toContain("PITR) is a paid add-on");
     expect(runbook).toContain("Do not enable PITR");
   });
 
@@ -37,6 +37,6 @@ describe("Phase 29A backup and restore readiness", () => {
   it("does not represent this documentation phase as a live backup or restore", () => {
     expect(runbook).toContain("No database backup was created");
     expect(runbook).toContain("no Supabase migration was applied");
-    expect(runbook).toContain("No staging or production data/settings were changed");
+    expect(runbook).toContain("No staging or production data/settings were changed.");
   });
 });
