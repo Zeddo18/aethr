@@ -56,6 +56,19 @@ async function main() {
   const login = await request("/login");
   const loginHtml = await login.text();
   check("Login screen loads", login.status === 200 && loginHtml.includes("Sign in"));
+  check("Login links to password recovery", loginHtml.includes('href="/forgot-password"'));
+  const forgotPassword = await request("/forgot-password");
+  check("Password reset request page is public", forgotPassword.status === 200 &&
+    (await forgotPassword.text()).includes("Send reset link"));
+  const updatePassword = await request("/update-password");
+  check("Password update without a recovery cookie offers a new link", updatePassword.status === 200 &&
+    (await updatePassword.text()).includes("Request a new link"));
+  const recoveryCallback = await request("/auth/callback?mode=recovery&next=https://example.invalid");
+  const recoveryLocation = recoveryCallback.headers.get("location");
+  check("Password recovery callback uses a fixed local destination", recoveryCallback.status === 307 &&
+    recoveryLocation === "/update-password" &&
+    new URL(recoveryLocation, base).href === new URL("/update-password", base).href,
+    `status=${recoveryCallback.status}, Location=${JSON.stringify(recoveryLocation)}`);
   check("iPhone viewport is configured", /name="viewport"/.test(loginHtml) &&
     /viewport-fit=cover/.test(loginHtml));
   const appleMeta = /apple-mobile-web-app-capable/.test(loginHtml);
