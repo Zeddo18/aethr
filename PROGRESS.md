@@ -160,3 +160,12 @@ No live reset emails were sent and no production or staging accounts were change
 - Added regressions for configured staging, missing Preview and Production configuration, mismatched or untrusted requests, and local development. Rejected configurations must make no Supabase reset call.
 - Documented the staging Vercel environment and canonical alias, Supabase Site URL, and exact callback allowlist entry. Live configuration and email delivery remain manual staging checks.
 - Local verification passed: `npm ci`, 152 Vitest tests, TypeScript, the production build with placeholders, all 64 localhost smoke checks, and `git diff --check`.
+
+### Phase 27C — Recovery form accessibility follow-up
+
+- Password validation responses now identify whether the password or confirmation field failed. The corresponding input exposes `aria-invalid` and references its error message through `aria-describedby`; visible labels and the password-length helper remain associated with their controls.
+- Updated the existing recovery action tests to assert the field-specific validation state.
+- Static source review used WCAG 2.2 AA as an external reference because the project checklist requires accessibility review. The recovery pages use the shared semantic auth layout, a page-level heading, native keyboard-operable inputs/links/buttons, explicit labels, 48px fields/buttons, and a 44px back link. The shared 2px focus ring has measured contrast of 9.06:1 against the input surface. Primary text pairs measured at least 6.48:1 against the dark surfaces.
+- Broader shared-style findings remain outside this password-recovery patch: the shared field border has 1.23:1 contrast against its surface, and the shared 70%-opacity placeholder color measures 3.80:1 on that surface. Recovery inputs do not use placeholders. These shared design tokens need a separate UI-wide review.
+- Physical iPhone Safari, VoiceOver, enlarged-text, keyboard, and real-device focus behavior remain unverified. This source review is not a WCAG conformance certification.
+- GitHub CI is pending for the follow-up commit; do not treat the prior run #98 as validation of these latest edits.
