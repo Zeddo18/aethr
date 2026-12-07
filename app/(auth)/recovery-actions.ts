@@ -6,7 +6,7 @@ import { expiredRecovery, readRecoveryCode, recoveryCookie, recoveryCookieOption
 
 const generic = "If an account exists for that email, a password reset link will be sent.";
 
-type RecoveryState = { error?: string; message?: string; requestAgain?: boolean } | undefined;
+type RecoveryState = { error?: string; message?: string; requestAgain?: boolean; fieldError?: "password" | "confirmation" } | undefined;
 
 export async function requestRecovery(_: RecoveryState, form: FormData): Promise<RecoveryState> {
   const value = form.get("email");
@@ -34,9 +34,9 @@ export async function requestRecovery(_: RecoveryState, form: FormData): Promise
 export async function updateRecoveredPassword(_: RecoveryState, form: FormData): Promise<RecoveryState> {
   const password = form.get("password");
   if (typeof password !== "string" || password.length < 8 || password.length > 72) {
-    return { error: "Use 8 to 72 characters for your new password." };
+    return { error: "Use 8 to 72 characters for your new password.", fieldError: "password" };
   }
-  if (password !== form.get("confirmation")) return { error: "The passwords do not match." };
+  if (password !== form.get("confirmation")) return { error: "The passwords do not match.", fieldError: "confirmation" };
 
   const store = await cookies();
   const input = readRecoveryCode(store.get(recoveryCookie)?.value);
