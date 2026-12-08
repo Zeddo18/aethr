@@ -14,6 +14,28 @@ describe("calculateTargets", () => {
   });
   it("does not generate calorie targets for minors", () => {
     expect(calculateTargets({ ...base, birth_date: "2010-06-01" }, now)).toBeNull();
+    expect(calculateTargets({ ...base, birth_date: "2008-11-16" }, now)).toBeNull();
+  });
+  it("allows the adult threshold only on the eighteenth birthday", () => {
+    expect(calculateTargets({ ...base, birth_date: "2008-11-15" }, now)).not.toBeNull();
+    expect(calculateTargets({ ...base, birth_date: "2008-11-16" }, now)).toBeNull();
+  });
+  it("rejects impossible, malformed, and future birth dates", () => {
+    for (const birth_date of ["2008-02-30", "2008-2-01", "not-a-date", "2027-01-01"]) {
+      expect(calculateTargets({ ...base, birth_date }, now)).toBeNull();
+    }
+  });
+  it("rejects non-finite and non-positive measurements", () => {
+    for (const height_cm of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(calculateTargets({ ...base, height_cm }, now)).toBeNull();
+    }
+    for (const weight_kg of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(calculateTargets({ ...base, weight_kg }, now)).toBeNull();
+    }
+  });
+  it("rejects invalid clock values and non-positive calculated outputs", () => {
+    expect(calculateTargets(base, new Date(Number.NaN))).toBeNull();
+    expect(calculateTargets({ ...base, height_cm: 1, weight_kg: 1 }, now)).toBeNull();
   });
   it("returns null for an incomplete profile", () => {
     expect(calculateTargets({ ...base, weight_kg: null }, now)).toBeNull();
