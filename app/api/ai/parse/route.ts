@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { searchNutrition, validateParsedMeal } from "@/lib/ai/meal";
 import { isSameOriginRequest } from "@/lib/account-security";
 import { readJsonBody } from "@/lib/http-request";
+import { getAllowedMealAnalysisModel, isAllowedMealImageDataUrl } from "@/lib/ai/request-guards";
 
 export const runtime = "nodejs";
 const schema = {
@@ -37,6 +38,8 @@ export async function POST(request: Request) {
   }
   if (!process.env.OPENAI_API_KEY)
     return NextResponse.json({ error: "AI is not configured. Add OPENAI_API_KEY on the server." }, { status: 503 });
+  const model = getAllowedMealAnalysisModel(process.env.OPENAI_MODEL);
+  if (!model) return NextResponse.json({ error: "The configured AI model is not approved for meal analysis." }, { status: 503 });
 
   const parsed = await readJsonBody(request, 4_700_000);
   if (!parsed.ok) return NextResponse.json({ error: parsed.message }, { status: parsed.status });
@@ -46,9 +49,9 @@ export async function POST(request: Request) {
   const input = parsed.value as { text?: unknown; image?: unknown };
   const text = typeof input.text === "string" ? input.text.trim() : "";
   const image = typeof input.image === "string" ? input.image : "";
-  if (text.length > 1000 || (!text && !image) || image.length > 4_500_000 ||
-      (image && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image))) {
-    return NextResponse.json({ error: "Provide a short food description or a JPEG/PNG/WebP image under 3 MB." }, { status: 400 });
+  if ((input.image !== undefined && !isAllowedMealImageDataUrl(image)) ||
+      text.length > 1000 || (!text && !image)) {
+    return NextResponse.json({ error: "Provide a short food description or a JPEG/PNG/WebP image under 3 MiB." }, { status: 400 });
   }
 
   // Reserve a token atomically before making a paid OpenAI request.
@@ -67,7 +70,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        model,
         messages, response_format: { type: "json_schema", json_schema: schema },
         max_tokens: 650, temperature: 0,
       }),

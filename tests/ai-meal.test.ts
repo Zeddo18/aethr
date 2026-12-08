@@ -17,4 +17,21 @@ describe("AI meal validation", () => {
     expect(() => validateParsedMeal({ meal: "lunch", time: null, foods: [] })).toThrow();
     expect(() => validateParsedMeal({ meal: null, time: null, foods: Array.from({ length: 11 }, () => ({ name: "rice", grams: 20 })) })).toThrow();
   });
+  it("accepts only canonical JPEG, PNG or WebP images within the actual 3 MiB decoded limit", async () => {
+    const { isAllowedMealImageDataUrl } = await import("../lib/ai/request-guards");
+    const valid = Buffer.from([0xff, 0xd8, 0xff]).toString("base64");
+    expect(isAllowedMealImageDataUrl(`data:image/jpeg;base64,${valid}`)).toBe(true);
+    expect(isAllowedMealImageDataUrl(`data:image/gif;base64,${valid}`)).toBe(false);
+    expect(isAllowedMealImageDataUrl("data:image/jpeg;base64,%%%")).toBe(false);
+    expect(isAllowedMealImageDataUrl(`data:image/jpeg;base64,${Buffer.alloc(3 * 1024 * 1024 + 1).toString("base64")}`)).toBe(false);
+  });
+
+  it("allows only the bounded default meal-analysis model", async () => {
+    const { getAllowedMealAnalysisModel } = await import("../lib/ai/request-guards");
+    expect(getAllowedMealAnalysisModel(undefined)).toBe("gpt-4o-mini");
+    expect(getAllowedMealAnalysisModel("gpt-4o-mini")).toBe("gpt-4o-mini");
+    expect(getAllowedMealAnalysisModel("gpt-4.1")).toBeNull();
+    expect(getAllowedMealAnalysisModel("")).toBe("gpt-4o-mini");
+  });
+
 });
