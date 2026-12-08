@@ -200,3 +200,24 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - The Supabase CLI dump workflow requires Docker. The user previously reported WSL2/virtualization unavailable on their Windows computer; therefore no local dump was run. No backup inventory is exposed by the available project-management integration.
 - No backup was created, no restore was attempted, no new project or paid add-on was created, no migration was applied, and no staging or production data/settings were changed.
 - **Status:** runbook and tests prepared; actual backup and restore drill remain open. Do not claim a recovery point or recovery time until a real isolated restore has been completed.
+
+
+## Phase 29B — encrypted backup integrity manifest (PR #37; CI pending)
+
+- Added a local manifest helper for already-encrypted `roles`, `schema` and `data` SQL dump files.
+- Manifest contains only the approved staging project ref, UTC timestamp, Supabase CLI version, encrypted filenames, byte sizes and SHA-256 digests.
+- Refuses plaintext SQL, empty/missing/duplicate dump categories, symlinks, in-repository backup directories, manifest overwrite and unapproved project refs.
+- Added synthetic-fixture tests and documented create/verify commands.
+- This tool does not connect to Supabase, create/encrypt a dump, or prove restore success. Actual backup/restore remains open due to the Docker/WSL2 limitation and lack of a separately approved restore target.
+
+## Phase 30A — iPhone source-level acceptance guards (PR #37; CI pending)
+
+- Added regression checks for viewport-fit, safe-area spacing, mobile navigation labels/current-page state, tab and form control target heights, iOS form text sizing, visible focus and reduced-motion support.
+- These are source-level checks only. Physical iPhone Safari, VoiceOver, enlarged text, permission handling and Add to Home Screen acceptance remain pending.
+
+## Phase 30B — nutrition estimate input validation (PR #37; CI pending)
+
+- Kept the estimate optional, adult-only, and limited to the `maintain` goal.
+- Added strict calendar-date validation, the eighteenth-birthday boundary, invalid clock and non-finite/non-positive measurement checks, and positive finite output checks.
+- Added regression tests for malformed/future dates, invalid measurements, minors and invalid calculated outputs.
+- No deficit or surplus targets are generated; no saved nutrition data or database schema changed.
