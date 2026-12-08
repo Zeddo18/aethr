@@ -34,7 +34,7 @@ A successful GitHub Actions build is one gate, not proof of secure, functioning,
 - [ ] Set OpenAI project budgets/alerts; verify upstream timeouts and request-size ceilings.
 - [ ] Test English and Taglish meal parsing, AI failure, uncertain portions, photo permissions, and transcription denial.
 - [ ] Confirm every AI nutrition entry requires user review and explicit save.
-- [ ] Do not calculate restrictive calorie targets for minors or treat estimates as medical advice.
+- [x] Keep the optional maintenance estimate adult-only and informational; the profile exposes no weight-loss or muscle-gain targets.\n- [ ] Do not calculate restrictive calorie targets for minors or treat estimates as medical advice; retain this as a release gate.
 - [ ] Ensure AI processing and data-retention practices are accurately explained in your privacy notice.
 
 ## 4. iPhone / browser manual QA
@@ -44,7 +44,7 @@ A successful GitHub Actions build is one gate, not proof of secure, functioning,
 - [ ] Test "Add to Home Screen" manifest, icons, viewport safe areas, and back navigation.
 - [ ] Test camera, microphone and GPS permissions denied, revoked, and unavailable.
 - [ ] Confirm geolocation does not claim background accuracy while Safari is locked or backgrounded.
-- [x] Add source-level theme contrast regression tests for 3:1 shared borders, 4.5:1 placeholders and visible focus rings.
+- [x] Add source-level theme contrast regression tests for 3:1 shared borders, 4.5:1 placeholders and visible focus rings.\n- [x] Add source-level mobile regressions for safe areas, navigation labels/current page, GPS/manual fallback, microphone fallback/cleanup, reduced motion and focus visibility.
 - [ ] Verify rendered touch controls, keyboard focus, text contrast and VoiceOver labels on a physical iPhone.
 - [ ] Check no personal or GPS location data is publicly visible or included in shared analytics.
 
@@ -54,7 +54,7 @@ A successful GitHub Actions build is one gate, not proof of secure, functioning,
 - [ ] Investigate and remediate **all applicable high/critical npm dependency advisories**; do not run blind forced upgrades.
 - [ ] Configure HTTPS, environment variables, redirects and Supabase Auth production URLs.
 - [ ] Enable deployment error monitoring with private-data scrubbing and a tested incident response plan.
-- [ ] Test backup, restore, and data-export workflows before enabling real users.
+- [x] Add an encrypted backup integrity-manifest tool and safe manual export/restore runbook.\n- [ ] Create an actual encrypted database backup and complete a restore drill into a separately approved disposable target before enabling real users.
 - [ ] Test network outage/failure handling; offline food, gym and GPS logging must not be claimed until implemented.
 - [x] Publish a source-aligned privacy notice at `/privacy` covering current data categories, providers, GPS, export/deletion and known limits.
 - [ ] Publish a monitored privacy contact and complete age-eligibility/guardian-consent and jurisdiction-specific legal review.

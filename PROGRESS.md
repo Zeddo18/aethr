@@ -202,7 +202,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - **Status:** runbook and tests prepared; actual backup and restore drill remain open. Do not claim a recovery point or recovery time until a real isolated restore has been completed.
 
 
-## Phase 29B — encrypted backup integrity manifest (PR #37; CI pending)
+## Phase 29B — encrypted backup integrity manifest (merged in PR #37; CI passed)
 
 - Added a local manifest helper for already-encrypted `roles`, `schema` and `data` SQL dump files.
 - Manifest contains only the approved staging project ref, UTC timestamp, Supabase CLI version, encrypted filenames, byte sizes and SHA-256 digests.
@@ -210,14 +210,36 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added synthetic-fixture tests and documented create/verify commands.
 - This tool does not connect to Supabase, create/encrypt a dump, or prove restore success. Actual backup/restore remains open due to the Docker/WSL2 limitation and lack of a separately approved restore target.
 
-## Phase 30A — iPhone source-level acceptance guards (PR #37; CI pending)
+## Phase 30A — iPhone source-level acceptance guards (merged in PR #37; CI passed)
 
 - Added regression checks for viewport-fit, safe-area spacing, mobile navigation labels/current-page state, tab and form control target heights, iOS form text sizing, visible focus and reduced-motion support.
 - These are source-level checks only. Physical iPhone Safari, VoiceOver, enlarged text, permission handling and Add to Home Screen acceptance remain pending.
 
-## Phase 30B — nutrition estimate input validation (PR #37; CI pending)
+## Phase 30B — nutrition estimate input validation (merged in PR #37; CI passed)
 
 - Kept the estimate optional, adult-only, and limited to the `maintain` goal.
 - Added strict calendar-date validation, the eighteenth-birthday boundary, invalid clock and non-finite/non-positive measurement checks, and positive finite output checks.
 - Added regression tests for malformed/future dates, invalid measurements, minors and invalid calculated outputs.
 - No deficit or surplus targets are generated; no saved nutrition data or database schema changed.
+
+
+## Phase 30C — mobile navigation and permission regressions (merged in PR #40)
+
+- Added regression tests that keep the five mobile tabs labeled, expose the active page to assistive technology and preserve the minimum tab target height.
+- Added checks that GPS-unavailable/insecure contexts preserve manual activity entry and only explicitly selected GPS activities save route points.
+- Added checks that unsupported/denied microphone access preserves manual meal entry and stops acquired media tracks.
+- PR #40 merged to `main` as `4dec15080ecdad0b16cc0b7f7d0fa2933e21298f`; its GitHub Actions run #127 passed. Physical iPhone Safari and VoiceOver acceptance remain pending.
+
+## Phase 31A — neutral profile focus and server-side validation (PR pending)
+
+- Replaced weight-loss and muscle-gain profile choices with one neutral option: maintain a balanced routine.
+- Added a shared profile-goal validator and enforced it in the server action so crafted form submissions cannot save unsupported weight-loss or muscle-gain goals.
+- Added regression tests for accepted, blank, unsupported and arbitrary goal values, including checks of the UI and server enforcement.
+- The optional nutrition estimate remains adult-only, informational and restricted to maintenance; no deficit/surplus calculations are introduced.
+- No database schema, saved profile records, production configuration or staging data was changed.
+
+## Phase 31B — authenticated API cache privacy regression tests (PR pending)
+
+- Added source-level tests that authenticated API responses retain `Cache-Control: private, no-store` and `Vary: Cookie` through session middleware.
+- Added checks that signed-out API denials are JSON 401 responses with the same no-store protections and that the local production smoke suite covers all private API routes.
+- These tests do not replace runtime HTTP smoke checks or live staging verification. No API runtime behavior or data was changed.
