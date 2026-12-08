@@ -26,7 +26,8 @@ describe("Phase 31A neutral profile focus", () => {
 
   it("enforces the same restriction in the server action, not only the browser", () => {
     const action = readFileSync("app/actions.ts", "utf8");
-    expect(action).toContain("parseProfileGoal(formData.get(\"goal\"))");
+    expect(action).toContain('const goalInput = formData.get("goal")');
+    expect(action).toContain("parseProfileGoal(goalInput)");
     expect(action).toContain("AETHR supports a neutral routine-maintenance focus only.");
   });
 });
