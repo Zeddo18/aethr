@@ -11,7 +11,8 @@
     "verify:staging": "node scripts/verify-supabase-staging.mjs",
     "verify:smoke": "node scripts/verify-app-smoke.mjs",
     "verify:staging:preflight": "node scripts/verify-staging-readiness.mjs",
-    "verify:staging:writes": "node scripts/verify-supabase-staging-writes.mjs"
+    "verify:staging:writes": "node scripts/verify-supabase-staging-writes.mjs",
+    "backup:manifest": "node scripts/backup-manifest.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
