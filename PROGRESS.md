@@ -1,6 +1,6 @@
 # AETHR Development Progress
 
-Updated December 7, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
+Updated December 9, 2026. This file summarizes verified repository and staging state; it is **not** a live-production certification.
 
 ## Implemented and merged — Phases 1–20
 
@@ -269,3 +269,13 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Documents separate staging/production keys, alert-threshold verification, emergency key revocation and remaining release evidence.
 - Updated the release checklist and added regression tests to prevent documentation from overstating implemented controls.
 - No provider account, billing setting, API key, database, deployment or production environment was changed.
+
+
+## Phase 33A — strict backup manifest verification and CLI integration tests (PR pending)
+
+- Tightened the local manifest verifier to require the exact metadata key set, canonical UTC timestamps, a validated CLI-version shape and exact per-file metadata fields.
+- Rejects malformed SHA-256 values, unsafe file sizes, duplicate manifest file entries and unexpected encrypted SQL dump filenames.
+- Added integration tests that execute the actual `create` and `verify` CLI commands, check successful exit/output, and confirm tampering returns a nonzero exit code.
+- Added regression tests for extra metadata fields, malformed file records and non-canonical timestamps.
+- Updated the Phase 29B operator documentation to describe the stricter checks and the command-line verification coverage.
+- Synthetic encrypted fixtures only. No real database dump, Supabase connection, encryption operation, restore, staging mutation, production change or paid service was used.
