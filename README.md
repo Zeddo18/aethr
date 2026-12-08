@@ -158,3 +158,11 @@ The GitHub Actions database job now tests not only private reads and forged inse
 ## Encrypted backup integrity manifest
 
 After creating and encrypting a manual staging dump using `BACKUP_RESTORE_RUNBOOK.md`, use `npm run backup:manifest` to create or verify a SHA-256 manifest outside the repository. See [`docs/phase-29b-backup-manifest.md`](docs/phase-29b-backup-manifest.md). This checks encrypted-file integrity only; it does not create a dump or prove a restore.
+
+## Current development batch — Phases 29B–30B
+
+- [Phase 29B: encrypted backup integrity manifest](docs/phase-29b-backup-manifest.md)
+- [Phase 30A: iPhone source-level acceptance guards](docs/phase-30a-iphone-source-guards.md)
+- [Phase 30B: nutrition estimate input validation](docs/phase-30b-nutrition-validation.md)
+
+These code-level tasks do not replace the actual encrypted backup/restore drill or physical iPhone acceptance.
