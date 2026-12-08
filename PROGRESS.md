@@ -230,16 +230,36 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added checks that unsupported/denied microphone access preserves manual meal entry and stops acquired media tracks.
 - PR #40 merged to `main` as `4dec15080ecdad0b16cc0b7f7d0fa2933e21298f`; its GitHub Actions run #127 passed. Physical iPhone Safari and VoiceOver acceptance remain pending.
 
-## Phase 31A — neutral profile focus and server-side validation (PR pending)
+## Phase 31 — neutral profile focus and API cache privacy (merged in PR #41)
 
 - Replaced weight-loss and muscle-gain profile choices with one neutral option: maintain a balanced routine.
-- Added a shared profile-goal validator and enforced it in the server action so crafted form submissions cannot save unsupported weight-loss or muscle-gain goals.
-- Added regression tests for accepted, blank, unsupported and arbitrary goal values, including checks of the UI and server enforcement.
-- The optional nutrition estimate remains adult-only, informational and restricted to maintenance; no deficit/surplus calculations are introduced.
-- No database schema, saved profile records, production configuration or staging data was changed.
+- Added a shared profile-goal validator and enforced it in the server action so crafted form submissions cannot save unsupported goals.
+- Added regression tests for accepted, blank, unsupported and arbitrary goal values.
+- Added source-level tests for authenticated API cache privacy, including `Cache-Control: private, no-store`, `Vary: Cookie` and signed-out JSON 401 behavior.
+- PR #41 merged to `main` as `9c333ab4ca811a782845dd89c8fd3cdcea8882a3`; post-merge GitHub Actions run #48139564809 passed.
+- No database schema, saved profile records, production configuration or staging data changed.
 
-## Phase 31B — authenticated API cache privacy regression tests (PR pending)
+## Phase 32A — AI request and image cost guards (merged in PR #42)
 
-- Added source-level tests that authenticated API responses retain `Cache-Control: private, no-store` and `Vary: Cookie` through session middleware.
-- Added checks that signed-out API denials are JSON 401 responses with the same no-store protections and that the local production smoke suite covers all private API routes.
-- These tests do not replace runtime HTTP smoke checks or live staging verification. No API runtime behavior or data was changed.
+- Validates canonical JPEG/PNG/WebP image data URLs using the actual decoded size, capped at 3 MiB.
+- Restricts meal analysis to the approved `gpt-4o-mini` model; unsupported environment configuration fails closed before quota reservation.
+- Preserves the 650-token output ceiling, 25-second provider timeout, authentication and persistent per-user quota.
+- Added unit and route-order regression coverage.
+- PR #42 merged to `main` as `781830e88ac9d24726977e1ab58299c5bf8d42c1`; post-merge GitHub Actions run #48140588790 passed.
+- No database migration, provider key, production environment or live data changed.
+
+## Phase 32B — nutrition lookup fan-out protection (merged in PR #43)
+
+- Caps Open Food Facts lookup to five distinct food names per parsed meal, in batches of at most two concurrent requests.
+- Deduplicates repeated ingredients, preserves suggestion order and tolerates individual lookup failures.
+- Added regression coverage for lookup cap, concurrency, deduplication and failure handling.
+- PR #43 merged to `main` as `830193f7d050694b1ea6fdb359069c970dd959b6`; post-merge GitHub Actions run #48141506416 passed.
+- This is a per-meal fan-out cap, not a global third-party rate limit or an OpenAI spending cap.
+
+## Phase 32C — provider spending and abuse-control runbook (documentation/tests)
+
+- Added `AI_SPENDING_CONTROLS.md` separating implemented per-user quotas from provider-side project budgets, usage notifications and RPM/TPM limits.
+- Explicitly records that AETHR has no global application-wide request ceiling or dollar-spend cap.
+- Documents provider-side setup, separate staging/production keys, alert verification, emergency key revocation and remaining release evidence.
+- Updated the release checklist to keep provider-side controls as open launch gates.
+- No provider account, billing setting, API key, database, deployment or production environment was changed.
