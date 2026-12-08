@@ -20,5 +20,3 @@ it("keeps manual meal entry available when microphone support or permission is u
   expect(recording).toContain("Microphone permission was denied or the recorder is unavailable. Type your meal instead.");
   expect(recording).toContain("microphone.current?.getTracks().forEach(t => t.stop())");
 });
-
-});
