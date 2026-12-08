@@ -51,6 +51,13 @@ describe("Phase 28A privacy notice", () => {
     expect(read("scripts/verify-app-smoke.mjs")).toContain('request("/privacy")');
   });
 
+  it("does not imply account deletion is always available", () => {
+    const settings = read("components/account-privacy-settings.tsx");
+    expect(settings).toContain("Account deletion works only when this deployment has the required server-side configuration");
+    expect(settings).toContain("no data will be deleted");
+    expect(settings).toMatch(/This feature must be\s+configured by the app administrator before it can run\./);
+  });
+
   it("does not promise provider retention, backup deletion, or a published privacy contact", () => {
     expect(notice).toContain("does not set or guarantee those providers' retention periods");
     expect(notice).toContain("infrastructure backups");

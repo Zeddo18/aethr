@@ -82,7 +82,7 @@ export function AccountPrivacySettings() {
         </div>
         <h2 className="mt-2 font-display text-xl font-semibold">Account and privacy</h2>
         <p className="mt-2 text-sm text-muted">
-          Your personal records belong to you. You can download a copy or request permanent account deletion.
+          Your personal records belong to you. You can download a copy. Account deletion works only when this deployment has the required server-side configuration; if it is unavailable, the app will refuse the request and no data will be deleted.
         </p>
         <Link href="/privacy" className="mt-2 inline-flex min-h-6 items-center text-sm font-medium text-accent underline-offset-4 hover:underline">
           Read the privacy notice
