@@ -21,6 +21,8 @@ it("reserves the iPhone safe areas and scrolls focus clear of the mobile tab bar
     const rule = css.split(selector + " {")[1].split("}")[0];
     for (const inset of ["left", "right", "bottom"]) expect(rule).toContain("safe-area-inset-" + inset);
   }
+});
+
 it("keeps the five mobile tabs labeled, current-page aware, and at least 56px tall", () => {
   const source = readFileSync("components/nav.tsx", "utf8");
   const mobile = source.slice(source.indexOf("{/* Mobile bottom bar */}"));
