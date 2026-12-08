@@ -176,3 +176,14 @@ Still open: physical iPhone Safari and Add to Home Screen acceptance, accessibil
 - [ ] Decide backup destination, retention, cadence, recovery point objective and recovery time objective. These are operator decisions and are intentionally not invented here.
 
 **Current result:** documentation and tests only. No backup or restore was performed. See `BACKUP_RESTORE_RUNBOOK.md`.
+
+
+## Phase 32 — AI request cost and upload safeguards
+
+- [x] Restrict meal analysis to the approved lower-cost model and enforce a 3 MiB decoded image limit before quota consumption (Phase 32A).
+- [x] Cap nutrition lookups at five distinct ingredients per meal and two concurrent provider requests (Phase 32B).
+- [ ] Validate transcription audio container signatures against declared MIME types before quota consumption (Phase 32C PR pending).
+- [ ] Configure and verify independent OpenAI project spending budgets/alerts and abuse monitoring. Per-user hourly quotas do not protect against mass sign-up abuse or guarantee a dollar ceiling.
+- [ ] Verify the actual staging Supabase quota migration is applied to the approved AETHR staging project; CI simulation alone is not live database evidence.
+
+These changes do not establish a global provider rate limit, global dollar budget, backup/restore recovery point or production readiness. No production settings or live user data are changed by these code phases.
