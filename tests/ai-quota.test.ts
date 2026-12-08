@@ -81,11 +81,13 @@ describe("Phase 15 persistent AI quota integration", () => {
     const audioRead = transcribe.indexOf("readRequestBytes(request,");
     const formParse = transcribe.indexOf("boundedRequest.formData()");
     const fileValidation = transcribe.indexOf("audio.size < 100");
+    const signatureValidation = transcribe.indexOf("hasExpectedAudioSignature(audio.type, signature)");
     const transcribeQuota = transcribe.indexOf('consumeAiAllowance(supabase, "transcribe")');
     expect(audioRead).toBeGreaterThanOrEqual(0);
     expect(formParse).toBeGreaterThan(audioRead);
     expect(fileValidation).toBeGreaterThan(formParse);
-    expect(transcribeQuota).toBeGreaterThan(fileValidation);
+    expect(signatureValidation).toBeGreaterThan(fileValidation);
+    expect(transcribeQuota).toBeGreaterThan(signatureValidation);
   });
 
   it("requires provider timeouts and an immediate fail-closed return on quota denial", () => {
