@@ -90,7 +90,7 @@ describe("Phase 29B encrypted backup manifest", () => {
   it("rejects malformed CLI versions instead of accepting a numeric prefix", async () => {
     const directory = await backupDirectory();
     await expect(createBackupManifest({
-      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0-not-a-real-version-extra-",
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0garbage",
     })).rejects.toThrow(/Supabase CLI version/);
   });
 
