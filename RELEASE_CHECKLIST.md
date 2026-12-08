@@ -99,7 +99,6 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [ ] Configure separate staging/production OpenAI projects, usage notifications, and project RPM/TPM limits; record the actual settings in `AI_SPENDING_CONTROLS.md`.
 - [ ] Verify whether provider budget thresholds are notification-only or enforce a hard stop; do not treat alerts as spending caps.
 - [ ] Rehearse the emergency provider-key revocation and server-side secret removal procedure in staging.
-- [ ] Verify the Phase 15 quota migration and HTTP 429/503 behavior against the intended staging project with disposable accounts.
 - [ ] Do not claim AETHR has a global dollar-spend cap: the app currently enforces per-user request quotas only.
 - [ ] Test AI provider failure, network loss and manual-food-entry fallback on iPhone Safari.
 
