@@ -33,5 +33,3 @@ it("keeps the five mobile tabs labeled, current-page aware, and at least 56px ta
   expect(mobile).toContain("{ITEMS.map");
   for (const label of ["Today", "Food", "Gym", "Run", "AI"]) expect(source).toContain(`label: "${label}"`);
 });
-
-});
