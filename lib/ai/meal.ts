@@ -69,3 +69,41 @@ export async function searchNutrition(name: string): Promise<NutritionCandidate[
     });
   } catch { return []; }
 }
+
+/**
+ * Bound the secondary Open Food Facts fan-out for one parsed meal.
+ * Look up at most five distinct foods, in batches of two, and preserve the
+ * original food order/shape for the UI. Repeated ingredients reuse results.
+ */
+export async function searchNutritionForMeal(
+  foods: ParsedFood[],
+  lookup: (name: string) => Promise<NutritionCandidate[]> = searchNutrition,
+): Promise<NutritionCandidate[][]> {
+  const results: NutritionCandidate[][] = foods.map(() => []);
+  const unique = new Map<string, { name: string; indexes: number[] }>();
+
+  foods.forEach((food, index) => {
+    const key = food.name.trim().toLocaleLowerCase("en-US");
+    if (!key) return;
+    const existing = unique.get(key);
+    if (existing) existing.indexes.push(index);
+    else unique.set(key, { name: food.name.trim(), indexes: [index] });
+  });
+
+  const selected = [...unique.values()].slice(0, 5);
+  for (let offset = 0; offset < selected.length; offset += 2) {
+    const batch = selected.slice(offset, offset + 2);
+    const found = await Promise.all(batch.map(async item => {
+      try {
+        return await lookup(item.name);
+      } catch {
+        return [];
+      }
+    }));
+    batch.forEach((item, index) => {
+      for (const foodIndex of item.indexes) results[foodIndex] = found[index];
+    });
+  }
+
+  return results;
+}

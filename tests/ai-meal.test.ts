@@ -34,4 +34,40 @@ describe("AI meal validation", () => {
     expect(getAllowedMealAnalysisModel("")).toBe("gpt-4o-mini");
   });
 
+  it("limits nutrition lookups to five distinct foods and two concurrent requests", async () => {
+    const { searchNutritionForMeal } = await import("../lib/ai/meal");
+    const names = ["Rice", "Chicken", "Rice", "Egg", "Beans", "Milk", "Fish", "Bread"];
+    let active = 0;
+    let peak = 0;
+    const calls: string[] = [];
+    const lookup = async (name: string) => {
+      calls.push(name);
+      active += 1;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      active -= 1;
+      return [{ name, kcal: 100, protein: null, carbs: null, fat: null, source: "test", basis: "per 100 g" as const }];
+    };
+
+    const results = await searchNutritionForMeal(names.map(name => ({ name, grams: null })), lookup);
+    expect(calls).toEqual(["Rice", "Chicken", "Egg", "Beans", "Milk"]);
+    expect(peak).toBeLessThanOrEqual(2);
+    expect(results).toHaveLength(names.length);
+    expect(results[0]).toEqual(results[2]);
+    expect(results[6]).toEqual([]);
+    expect(results[7]).toEqual([]);
+  });
+
+  it("continues nutrition suggestions when an external lookup rejects", async () => {
+    const { searchNutritionForMeal } = await import("../lib/ai/meal");
+    const results = await searchNutritionForMeal(
+      [{ name: "Rice", grams: null }, { name: "Egg", grams: null }],
+      async name => {
+        if (name === "Rice") throw new Error("provider unavailable");
+        return [];
+      },
+    );
+    expect(results).toEqual([[], []]);
+  });
+
 });

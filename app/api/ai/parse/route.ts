@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { consumeAiAllowance, aiQuotaError } from "@/lib/ai/quota";
 import { createClient } from "@/lib/supabase/server";
-import { searchNutrition, validateParsedMeal } from "@/lib/ai/meal";
+import { searchNutritionForMeal, validateParsedMeal } from "@/lib/ai/meal";
 import { isSameOriginRequest } from "@/lib/account-security";
 import { readJsonBody } from "@/lib/http-request";
 import { getAllowedMealAnalysisModel, isAllowedMealImageDataUrl } from "@/lib/ai/request-guards";
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     const content = data.choices?.[0]?.message?.content;
     if (!content) throw new Error("Empty model response.");
     const meal = validateParsedMeal(JSON.parse(content));
-    const suggestions = await Promise.all(meal.foods.map(f => searchNutrition(f.name)));
+    const suggestions = await searchNutritionForMeal(meal.foods);
     return NextResponse.json({ meal, suggestions, warning: "AI ingredient identification is approximate. Select the correct food and verify all quantities before saving." });
   } catch {
     return NextResponse.json({ error: "Unable to analyze this meal. Try a simpler description." }, { status: 502 });
