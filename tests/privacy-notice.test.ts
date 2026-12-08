@@ -25,7 +25,8 @@ describe("Phase 28A privacy notice", () => {
     expect(read("app/api/ai/parse/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
     expect(read("app/api/ai/transcribe/route.ts")).toContain("https://api.openai.com/v1/audio/transcriptions");
     expect(read("lib/ai/meal.ts")).toContain("world.openfoodfacts.org");
-    expect(read("app/api/ai/parse/route.ts")).toContain("searchNutrition(f.name)");
+    expect(read("app/api/ai/parse/route.ts")).toContain("searchNutritionForMeal(meal.foods)");
+    expect(read("lib/ai/meal.ts")).toContain("lookup(item.name)");
     expect(read("app/api/foods/barcode/route.ts")).toContain("world.openfoodfacts.org");
   });
 
