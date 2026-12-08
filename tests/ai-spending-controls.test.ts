@@ -31,6 +31,6 @@ describe("AI spending and abuse-control release documentation", () => {
     const checklist = read("RELEASE_CHECKLIST.md");
     expect(checklist).toContain("AI_SPENDING_CONTROLS.md");
     expect(checklist).toContain("Do not claim AETHR has a global dollar-spend cap");
-    expect(checklist).toContain("Rehearse the emergency provider-key revocation");
+    expect(checklist).toContain("Rehearse emergency provider-key revocation and server-side secret removal in staging.");
   });
 });
