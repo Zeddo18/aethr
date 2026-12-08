@@ -52,4 +52,52 @@ describe("Phase 15 persistent AI quota integration", () => {
       expect(source).toContain('if (allowance !== "allowed") return aiQuotaError(allowance);');
     }
   });
+  it("authenticates and rejects cross-origin requests before reserving AI quota", () => {
+    const routes = [
+      "app/api/ai/parse/route.ts",
+      "app/api/ai/transcribe/route.ts",
+    ];
+    for (const path of routes) {
+      const source = readFileSync(join(process.cwd(), path), "utf8");
+      const auth = source.indexOf("await supabase.auth.getUser()");
+      const origin = source.indexOf("isSameOriginRequest(request)");
+      const quota = source.indexOf("consumeAiAllowance(supabase");
+      expect(auth, path).toBeGreaterThanOrEqual(0);
+      expect(origin, path).toBeGreaterThan(auth);
+      expect(quota, path).toBeGreaterThan(origin);
+      expect(source).toContain('if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });');
+      expect(source).toContain('return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });');
+    }
+  });
+
+  it("validates request content before consuming a paid AI allowance", () => {
+    const parse = readFileSync(join(process.cwd(), "app/api/ai/parse/route.ts"), "utf8");
+    const parseBody = parse.indexOf("readJsonBody(request,");
+    const parseQuota = parse.indexOf('consumeAiAllowance(supabase, "parse")');
+    expect(parseBody).toBeGreaterThanOrEqual(0);
+    expect(parseQuota).toBeGreaterThan(parseBody);
+
+    const transcribe = readFileSync(join(process.cwd(), "app/api/ai/transcribe/route.ts"), "utf8");
+    const audioRead = transcribe.indexOf("readRequestBytes(request,");
+    const formParse = transcribe.indexOf("boundedRequest.formData()");
+    const fileValidation = transcribe.indexOf("audio.size < 100");
+    const transcribeQuota = transcribe.indexOf('consumeAiAllowance(supabase, "transcribe")');
+    expect(audioRead).toBeGreaterThanOrEqual(0);
+    expect(formParse).toBeGreaterThan(audioRead);
+    expect(fileValidation).toBeGreaterThan(formParse);
+    expect(transcribeQuota).toBeGreaterThan(fileValidation);
+  });
+
+  it("requires provider timeouts and an immediate fail-closed return on quota denial", () => {
+    for (const path of ["app/api/ai/parse/route.ts", "app/api/ai/transcribe/route.ts"]) {
+      const source = readFileSync(join(process.cwd(), path), "utf8");
+      const quota = source.indexOf("consumeAiAllowance(supabase");
+      const denied = source.indexOf('if (allowance !== "allowed") return aiQuotaError(allowance);');
+      const provider = source.indexOf('fetch("https://api.openai.com/');
+      expect(denied, path).toBeGreaterThan(quota);
+      expect(provider, path).toBeGreaterThan(denied);
+      expect(source).toContain("signal: AbortSignal.timeout(25000)");
+    }
+  });
+
 });
