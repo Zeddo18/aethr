@@ -45,7 +45,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       <Select name="activity_level" label="Activity level" value={profile.activity_level}
         options={[["sedentary", "Mostly seated"], ["light", "Light"], ["moderate", "Moderate"], ["active", "Active"], ["athlete", "Athlete"]]} />
-      <Select name="goal" label="Goal" value={profile.goal} options={[["lose", "Lose weight"], ["maintain", "Maintain"], ["gain", "Gain muscle"]]} />
+      <Select name="goal" label="Focus" value={profile.goal === "maintain" ? "maintain" : null}
+        options={[["maintain", "Maintain a balanced routine"]]} />
+      <p className="text-xs leading-5 text-muted sm:col-span-2">
+        AETHR does not prescribe weight-loss or muscle-gain targets. Any optional nutrition estimate is limited to adults and is informational only.
+      </p>
       <Select name="units" label="Units" value={profile.units ?? "metric"} options={[["metric", "Metric"], ["imperial", "Imperial"]]} />
       <p role="status" aria-live="polite" className="min-h-5 text-sm sm:col-span-2">
         {state?.error && <span className="text-red-400">{state.error}</span>}
