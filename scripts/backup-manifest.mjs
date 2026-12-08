@@ -101,18 +101,35 @@ export async function verifyBackupManifest(directory) {
   } catch {
     fail("Backup manifest is not valid JSON.");
   }
-  if (manifest.format !== MANIFEST_FORMAT ||
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) ||
+      Object.keys(manifest).sort().join("|") !== MANIFEST_KEYS.join("|") ||
+      manifest.format !== MANIFEST_FORMAT ||
       manifest.projectRef !== APPROVED_STAGING_PROJECT_REF ||
       typeof manifest.createdAt !== "string" ||
       Number.isNaN(Date.parse(manifest.createdAt)) ||
+      new Date(manifest.createdAt).toISOString() !== manifest.createdAt ||
       typeof manifest.supabaseCliVersion !== "string" ||
+      !CLI_VERSION.test(manifest.supabaseCliVersion) ||
       !Array.isArray(manifest.files)) {
     fail("Backup manifest metadata is invalid or targets an unapproved project.");
   }
   const expected = await encryptedDumpFiles(root);
   if (manifest.files.length !== expected.length) fail("Manifest file list does not match the encrypted dump set.");
+  const recordedNames = new Set();
+  for (const recorded of manifest.files) {
+    if (!recorded || typeof recorded !== "object" || Array.isArray(recorded) ||
+        Object.keys(recorded).sort().join("|") !== FILE_KEYS.join("|") ||
+        typeof recorded.name !== "string" ||
+        !ENCRYPTED_FILE.test(recorded.name) ||
+        !Number.isSafeInteger(recorded.sizeBytes) || recorded.sizeBytes < 1 ||
+        typeof recorded.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(recorded.sha256) ||
+        recordedNames.has(recorded.name)) {
+      fail("Backup manifest file metadata is invalid.");
+    }
+    recordedNames.add(recorded.name);
+  }
   for (const actual of expected) {
-    const recorded = manifest.files.find(file => file?.name === actual.name);
+    const recorded = manifest.files.find(file => file.name === actual.name);
     if (!recorded || recorded.sizeBytes !== actual.sizeBytes || recorded.sha256 !== actual.sha256) {
       fail("Backup integrity check failed for " + actual.name + ".");
     }
