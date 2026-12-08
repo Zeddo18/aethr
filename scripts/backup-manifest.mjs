@@ -14,6 +14,9 @@ export const MANIFEST_NAME = "aethr-backup-manifest.json";
 export const MANIFEST_FORMAT = "aethr-db-backup-manifest-v1";
 const REQUIRED_DUMPS = ["roles", "schema", "data"];
 const ENCRYPTED_FILE = /^(roles|schema|data)\.sql\.(age|gpg|enc)$/;
+const CLI_VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+const MANIFEST_KEYS = ["createdAt", "files", "format", "projectRef", "supabaseCliVersion"];
+const FILE_KEYS = ["name", "sha256", "sizeBytes"];
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -43,7 +46,10 @@ async function encryptedDumpFiles(directory) {
       fail("Plaintext SQL dump detected. Encrypt all dumps before creating a manifest.");
     }
     const match = entry.name.match(ENCRYPTED_FILE);
-    if (!match) continue;
+    if (!match) {
+      if (/\.sql\.(age|gpg|enc)$/i.test(entry.name)) fail("Unexpected encrypted SQL dump filename: " + entry.name);
+      continue;
+    }
     if (!entry.isFile()) fail("Encrypted dump entries must be regular files, not links or directories.");
     if (found.has(match[1])) fail("More than one encrypted " + match[1] + " dump was found.");
     found.add(match[1]);
@@ -67,7 +73,7 @@ export async function createBackupManifest({ directory, projectRef, supabaseCliV
   if (projectRef !== APPROVED_STAGING_PROJECT_REF) {
     fail("Refusing to create a manifest for an unapproved or non-staging project.");
   }
-  if (typeof supabaseCliVersion !== "string" || !/^\d+\.\d+\.\d+/.test(supabaseCliVersion)) {
+  if (typeof supabaseCliVersion !== "string" || !CLI_VERSION.test(supabaseCliVersion)) {
     fail("Provide the Supabase CLI version (for example, 2.60.0).");
   }
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) fail("Invalid manifest timestamp.");
