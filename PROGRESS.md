@@ -230,16 +230,32 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added checks that unsupported/denied microphone access preserves manual meal entry and stops acquired media tracks.
 - PR #40 merged to `main` as `4dec15080ecdad0b16cc0b7f7d0fa2933e21298f`; its GitHub Actions run #127 passed. Physical iPhone Safari and VoiceOver acceptance remain pending.
 
-## Phase 31A — neutral profile focus and server-side validation (PR pending)
+## Phase 31 — profile and API privacy (merged in PR #41)
 
-- Replaced weight-loss and muscle-gain profile choices with one neutral option: maintain a balanced routine.
-- Added a shared profile-goal validator and enforced it in the server action so crafted form submissions cannot save unsupported weight-loss or muscle-gain goals.
-- Added regression tests for accepted, blank, unsupported and arbitrary goal values, including checks of the UI and server enforcement.
-- The optional nutrition estimate remains adult-only, informational and restricted to maintenance; no deficit/surplus calculations are introduced.
-- No database schema, saved profile records, production configuration or staging data was changed.
+- Removed weight-loss and muscle-gain profile choices; only the neutral routine-maintenance focus is offered.
+- Enforced the same allowed profile value in the server action and added regression tests against crafted unsupported submissions.
+- Added tests for authenticated API `Cache-Control: private, no-store`, `Vary: Cookie`, signed-out JSON 401 responses and the private API smoke-check inventory.
+- PR #41 merged as `9c333ab4ca811a782845dd89c8fd3cdcea8882a3`; pull-request CI and post-merge main CI passed.
+- The optional nutrition estimate remains adult-only and informational. No deficit/surplus targets are generated.
 
-## Phase 31B — authenticated API cache privacy regression tests (PR pending)
+## Phase 32A — AI meal request cost safeguards (merged in main)
 
-- Added source-level tests that authenticated API responses retain `Cache-Control: private, no-store` and `Vary: Cookie` through session middleware.
-- Added checks that signed-out API denials are JSON 401 responses with the same no-store protections and that the local production smoke suite covers all private API routes.
-- These tests do not replace runtime HTTP smoke checks or live staging verification. No API runtime behavior or data was changed.
+- Restricts meal analysis to the approved `gpt-4o-mini` model.
+- Validates canonical JPEG, PNG or WebP base64 and the actual decoded image size (maximum 3 MiB) before consuming the AI quota.
+- Keeps the bounded output token setting and adds regression tests for model selection and image validation.
+- Merged in main commit `781830e88ac9d24726977e1ab58299c5bf8d42c1`.
+
+## Phase 32B — nutrition lookup fan-out (merged in PR #43)
+
+- Caps secondary Open Food Facts lookups at five distinct food names per parsed meal.
+- Deduplicates repeated names, limits concurrent lookups to two, preserves original ingredient order and treats individual provider failures as empty suggestions.
+- This is a per-meal fan-out cap, not a global provider rate limit or OpenAI spending budget.
+- PR #43 merged as `830193f7d050694b1ea6fdb359069c970dd959b6`; its CI run #135 passed.
+
+## Phase 32C — transcription upload signature validation (in PR)
+
+- Checks that the first bytes of an uploaded audio file match its declared WebM, MP4/M4A, MPEG or WAV MIME type.
+- Rejects mismatches before consuming a paid transcription allowance.
+- Adds unit tests for supported signatures, spoofed MIME types, unsupported formats and truncated headers, plus a route-order regression.
+- This is a lightweight container signature check, not full media decoding or malware scanning.
+- No database, production settings, credentials or live user data changed.

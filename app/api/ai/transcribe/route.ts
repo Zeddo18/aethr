@@ -3,6 +3,7 @@ import { consumeAiAllowance, aiQuotaError } from "@/lib/ai/quota";
 import { createClient } from "@/lib/supabase/server";
 import { isSameOriginRequest } from "@/lib/account-security";
 import { readRequestBytes } from "@/lib/http-request";
+import { hasExpectedAudioSignature } from "@/lib/ai/audio-guards";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,12 @@ export async function POST(request: Request) {
   if (!(audio instanceof File) || audio.size < 100 || audio.size > 8_000_000 ||
       !["audio/webm", "audio/mp4", "audio/mpeg", "audio/wav", "audio/x-m4a", "audio/mp4;codecs=mp4a.40.2"].includes(audio.type)) {
     return NextResponse.json({ error: "Unsupported audio format or recording size (8 MB maximum)." }, { status: 400 });
+  }
+  // The client-supplied MIME type is not authoritative. Compare it with the
+  // container's leading bytes before spending an AI transcription allowance.
+  const signature = new Uint8Array(await audio.slice(0, 12).arrayBuffer());
+  if (!hasExpectedAudioSignature(audio.type, signature)) {
+    return NextResponse.json({ error: "The uploaded audio file does not match its declared format." }, { status: 400 });
   }
   // Reserve a token atomically before making a paid OpenAI request.
   const allowance = await consumeAiAllowance(supabase, "transcribe");
