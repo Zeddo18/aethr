@@ -25,5 +25,3 @@ it("keeps manual activity entry available when GPS is unsupported or insecure an
   expect(begin).toContain("You can still log the session manually.");
   expect(save).toContain('points:source==="gps" ? points : []');
 });
-
-});
