@@ -96,7 +96,10 @@ The CI PostgreSQL JWT context is simulated. Passing those tests does **not** pro
 - [ ] Confirm the target AETHR **staging** project and apply `supabase/phase15.sql` in the correct database after the full schema migration review.
 - [ ] Validate the quota RPC and HTTP 429/503 behavior through two real staging accounts, including simultaneous requests.
 - [ ] Audit the intentional `SECURITY DEFINER` public RPC and confirm `anon` has no EXECUTE privilege and private counters are inaccessible.
-- [ ] Configure independent OpenAI spending limits, monitoring, and rate limits at the account/network level; per-user quotas do not protect against mass signup abuse.
+- [ ] Configure separate staging/production OpenAI projects, usage notifications, and project RPM/TPM limits; record the actual settings in `AI_SPENDING_CONTROLS.md`.
+- [ ] Verify whether provider budget thresholds are notification-only or enforce a hard stop; do not treat alerts as spending caps.
+- [ ] Rehearse emergency provider-key revocation and server-side secret removal in staging.
+- [ ] Do not claim AETHR has a global dollar-spend cap: the app currently enforces per-user request quotas only.
 - [ ] Test AI provider failure, network loss and manual-food-entry fallback on iPhone Safari.
 
 **The code will fail closed until its database migration is installed. A passing GitHub build does not mean the live AI feature is operational.**
