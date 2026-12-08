@@ -100,4 +100,16 @@ describe("Phase 15 persistent AI quota integration", () => {
     }
   });
 
+  it("rejects unsupported meal models and invalid image payloads before quota consumption", () => {
+    const source = readFileSync(join(process.cwd(), "app/api/ai/parse/route.ts"), "utf8");
+    const modelGuard = source.indexOf("if (!model) return NextResponse.json");
+    const imageGuard = source.indexOf("!isAllowedMealImageDataUrl(image)");
+    const quota = source.indexOf('consumeAiAllowance(supabase, "parse")');
+    expect(modelGuard).toBeGreaterThan(0);
+    expect(imageGuard).toBeGreaterThan(modelGuard);
+    expect(quota).toBeGreaterThan(imageGuard);
+    expect(source).toContain("model,");
+    expect(source).toContain("max_tokens: 650");
+  });
+
 });
