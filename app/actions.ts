@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { parseOptionalNumber, validateCredentials } from "@/lib/validation";
+import { parseProfileGoal } from "@/lib/profile-goal";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -47,7 +48,6 @@ export async function signOut() {
 
 const SEX = ["female", "male", "other"];
 const ACTIVITY = ["sedentary", "light", "moderate", "active", "athlete"];
-const GOAL = ["lose", "maintain", "gain"];
 const UNITS = ["metric", "imperial"];
 
 const pick = (v: FormDataEntryValue | null, allowed: string[]) =>
@@ -63,6 +63,12 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
   if (height === "invalid") return { error: "Height must be between 50 and 260 cm." };
   if (weight === "invalid") return { error: "Weight must be between 20 and 400 kg." };
 
+  const goalInput = formData.get("goal");
+  const goal = parseProfileGoal(goalInput);
+  if (goalInput !== null && goalInput !== "" && goal === null) {
+    return { error: "AETHR supports a neutral routine-maintenance focus only. It does not provide weight-loss or muscle-gain targets." };
+  }
+
   const birth = String(formData.get("birth_date") ?? "");
   const { error } = await supabase.from("profiles").upsert({
     id: user.id,
@@ -72,7 +78,7 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
     height_cm: height,
     weight_kg: weight,
     activity_level: pick(formData.get("activity_level"), ACTIVITY),
-    goal: pick(formData.get("goal"), GOAL),
+    goal,
     units: pick(formData.get("units"), UNITS) ?? "metric",
     updated_at: new Date().toISOString(),
   });
