@@ -252,10 +252,20 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - This is a per-meal fan-out cap, not a global provider rate limit or OpenAI spending budget.
 - PR #43 merged as `830193f7d050694b1ea6fdb359069c970dd959b6`; its CI run #135 passed.
 
-## Phase 32C — transcription upload signature validation (in PR)
+## Phase 32C — transcription upload signature validation (merged in PR #44)
 
-- Checks that the first bytes of an uploaded audio file match its declared WebM, MP4/M4A, MPEG or WAV MIME type.
+- Checks that uploaded audio's leading bytes match its declared WebM, MP4/M4A, MPEG or WAV MIME type.
 - Rejects mismatches before consuming a paid transcription allowance.
-- Adds unit tests for supported signatures, spoofed MIME types, unsupported formats and truncated headers, plus a route-order regression.
+- Adds tests for supported signatures, spoofed MIME types, unsupported formats, truncated headers and route ordering.
 - This is a lightweight container signature check, not full media decoding or malware scanning.
+- PR #44 merged to `main` as `3b8e3d705d82b0938b40208f3a1fbe82d81951b3`; post-merge GitHub Actions run #48142263091 passed.
 - No database, production settings, credentials or live user data changed.
+
+## Phase 32D — provider spending and abuse-control runbook (documentation/tests)
+
+- Added `AI_SPENDING_CONTROLS.md` separating implemented per-user quotas from provider-side project budgets, usage notifications and RPM/TPM limits.
+- Records current meal image/model limits, audio size/signature checks, request quotas, timeouts and bounded nutrition lookup behavior.
+- Explicitly states that AETHR has no global application-wide request ceiling or dollar-spend cap.
+- Documents separate staging/production keys, alert-threshold verification, emergency key revocation and remaining release evidence.
+- Updated the release checklist and added regression tests to prevent documentation from overstating implemented controls.
+- No provider account, billing setting, API key, database, deployment or production environment was changed.
