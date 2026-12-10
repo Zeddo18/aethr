@@ -20,3 +20,17 @@ export function verifyBackupManifest(directory: string): Promise<{
   createdAt: string;
   filesVerified: number;
 }>;
+
+export const SIGNATURE_NAME: string;
+export function generateBackupSigningKeyPair(input: {
+  privateKeyPath: string;
+  publicKeyPath: string;
+}): Promise<{ privateKeyPath: string; publicKeyPath: string }>;
+export function signBackupManifest(input: {
+  directory: string;
+  privateKeyPath: string;
+}): Promise<{ signaturePath: string; algorithm: "Ed25519" }>;
+export function verifyBackupManifestSignature(input: {
+  directory: string;
+  publicKeyPath: string;
+}): Promise<{ algorithm: "Ed25519"; signatureVerified: true }>;
