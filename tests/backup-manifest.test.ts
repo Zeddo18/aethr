@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -86,4 +87,75 @@ describe("Phase 29B encrypted backup manifest", () => {
       directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
     })).rejects.toThrow(/outside the Git repository/);
   });
+  it("rejects malformed CLI versions instead of accepting a numeric prefix", async () => {
+    const directory = await backupDirectory();
+    await expect(createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0garbage",
+    })).rejects.toThrow(/Supabase CLI version/);
+  });
+
+  it("rejects extra manifest metadata that could silently carry secrets", async () => {
+    const directory = await backupDirectory();
+    await createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    const manifestPath = path.join(directory, "aethr-backup-manifest.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.connectionString = "must-not-be-recorded";
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await expect(verifyBackupManifest(directory)).rejects.toThrow(/metadata is invalid/);
+  });
+
+  it("rejects malformed per-file metadata and non-canonical timestamps", async () => {
+    const directory = await backupDirectory();
+    await createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    const manifestPath = path.join(directory, "aethr-backup-manifest.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.files[0].sha256 = "not-a-sha256";
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await expect(verifyBackupManifest(directory)).rejects.toThrow(/file metadata is invalid/);
+
+    manifest.files[0].sha256 = "a".repeat(64);
+    manifest.createdAt = "2026-12-09T00:00:00+08:00";
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await expect(verifyBackupManifest(directory)).rejects.toThrow(/metadata is invalid/);
+  });
+
+  it("rejects unexpected encrypted SQL dump filenames", async () => {
+    const directory = await backupDirectory();
+    await writeFile(path.join(directory, "extra.sql.age"), "unexpected encrypted content");
+    await expect(createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    })).rejects.toThrow(/Unexpected encrypted SQL dump filename/);
+  });
+
+  it("exercises the actual create and verify CLI commands", async () => {
+    const directory = await backupDirectory();
+    const script = path.join(process.cwd(), "scripts/backup-manifest.mjs");
+    const create = spawnSync(process.execPath, [
+      script, "create", directory, APPROVED_STAGING_PROJECT_REF, "2.60.0",
+    ], { encoding: "utf8" });
+    expect(create.status).toBe(0);
+    expect(create.stdout).toContain("Manifest created");
+    const verify = spawnSync(process.execPath, [script, "verify", directory], { encoding: "utf8" });
+    expect(verify.status).toBe(0);
+    expect(verify.stdout).toContain("Backup integrity verified");
+    expect(verify.stdout).not.toContain("encrypted-fixture");
+  });
+
+  it("returns a failing CLI exit code when an encrypted dump is changed", async () => {
+    const directory = await backupDirectory();
+    const script = path.join(process.cwd(), "scripts/backup-manifest.mjs");
+    const create = spawnSync(process.execPath, [
+      script, "create", directory, APPROVED_STAGING_PROJECT_REF, "2.60.0",
+    ], { encoding: "utf8" });
+    expect(create.status).toBe(0);
+    await writeFile(path.join(directory, "schema.sql.age"), "tampered");
+    const verify = spawnSync(process.execPath, [script, "verify", directory], { encoding: "utf8" });
+    expect(verify.status).toBe(1);
+    expect(verify.stderr).toContain("integrity check failed");
+  });
+
 });

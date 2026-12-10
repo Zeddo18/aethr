@@ -21,10 +21,10 @@ npm run backup:manifest -- create /absolute/path/to/encrypted-backup qdbcdgtdkal
 npm run backup:manifest -- verify /absolute/path/to/encrypted-backup
 ```
 
-The manifest records only the approved project ref, UTC creation time, CLI version, encrypted filenames, byte sizes and SHA-256 digests. It does not contain credentials or database rows. Creation will not overwrite an existing manifest. Verification detects missing, changed or truncated files.
+The manifest records only the approved project ref, UTC creation time, CLI version, encrypted filenames, byte sizes and SHA-256 digests. It does not contain credentials or database rows. Creation will not overwrite an existing manifest. Verification detects missing, changed or truncated files. It also requires canonical UTC timestamps, a strict CLI-version shape, exact metadata keys, exactly shaped file records and valid lowercase SHA-256 values. Unexpected encrypted SQL dump filenames are rejected.
 
 Keep the directory private and encrypted at rest. A checksum confirms file integrity, not confidentiality, authenticity of the source database, SQL correctness, or restore success. Store the encryption passphrase separately. Do not commit backup files or manifests containing sensitive operational details to Git.
 
 ## Verification limits
 
-This is local tooling tested with synthetic encrypted-file fixtures. No actual AETHR backup has been created or verified by this phase. The user's previously reported Docker/WSL2 limitation remains; a trusted Docker-capable environment and private staging connection details are still needed for a real export. No restore drill, migration, staging mutation, production change, paid service or new hosted project is included.
+This is local tooling tested with synthetic encrypted-file fixtures, including the actual `create` and `verify` command-line entry points and nonzero exit behavior on tampering. No actual AETHR backup has been created or verified by this phase. The user's previously reported Docker/WSL2 limitation remains; a trusted Docker-capable environment and private staging connection details are still needed for a real export. No restore drill, migration, staging mutation, production change, paid service or new hosted project is included.

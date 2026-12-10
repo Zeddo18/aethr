@@ -14,6 +14,9 @@ export const MANIFEST_NAME = "aethr-backup-manifest.json";
 export const MANIFEST_FORMAT = "aethr-db-backup-manifest-v1";
 const REQUIRED_DUMPS = ["roles", "schema", "data"];
 const ENCRYPTED_FILE = /^(roles|schema|data)\.sql\.(age|gpg|enc)$/;
+const CLI_VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+const MANIFEST_KEYS = ["createdAt", "files", "format", "projectRef", "supabaseCliVersion"];
+const FILE_KEYS = ["name", "sha256", "sizeBytes"];
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -43,7 +46,10 @@ async function encryptedDumpFiles(directory) {
       fail("Plaintext SQL dump detected. Encrypt all dumps before creating a manifest.");
     }
     const match = entry.name.match(ENCRYPTED_FILE);
-    if (!match) continue;
+    if (!match) {
+      if (/\.sql\.(age|gpg|enc)$/i.test(entry.name)) fail("Unexpected encrypted SQL dump filename: " + entry.name);
+      continue;
+    }
     if (!entry.isFile()) fail("Encrypted dump entries must be regular files, not links or directories.");
     if (found.has(match[1])) fail("More than one encrypted " + match[1] + " dump was found.");
     found.add(match[1]);
@@ -67,7 +73,7 @@ export async function createBackupManifest({ directory, projectRef, supabaseCliV
   if (projectRef !== APPROVED_STAGING_PROJECT_REF) {
     fail("Refusing to create a manifest for an unapproved or non-staging project.");
   }
-  if (typeof supabaseCliVersion !== "string" || !/^\d+\.\d+\.\d+/.test(supabaseCliVersion)) {
+  if (typeof supabaseCliVersion !== "string" || !CLI_VERSION.test(supabaseCliVersion)) {
     fail("Provide the Supabase CLI version (for example, 2.60.0).");
   }
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) fail("Invalid manifest timestamp.");
@@ -101,18 +107,35 @@ export async function verifyBackupManifest(directory) {
   } catch {
     fail("Backup manifest is not valid JSON.");
   }
-  if (manifest.format !== MANIFEST_FORMAT ||
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) ||
+      Object.keys(manifest).sort().join("|") !== MANIFEST_KEYS.join("|") ||
+      manifest.format !== MANIFEST_FORMAT ||
       manifest.projectRef !== APPROVED_STAGING_PROJECT_REF ||
       typeof manifest.createdAt !== "string" ||
       Number.isNaN(Date.parse(manifest.createdAt)) ||
+      new Date(manifest.createdAt).toISOString() !== manifest.createdAt ||
       typeof manifest.supabaseCliVersion !== "string" ||
+      !CLI_VERSION.test(manifest.supabaseCliVersion) ||
       !Array.isArray(manifest.files)) {
     fail("Backup manifest metadata is invalid or targets an unapproved project.");
   }
   const expected = await encryptedDumpFiles(root);
   if (manifest.files.length !== expected.length) fail("Manifest file list does not match the encrypted dump set.");
+  const recordedNames = new Set();
+  for (const recorded of manifest.files) {
+    if (!recorded || typeof recorded !== "object" || Array.isArray(recorded) ||
+        Object.keys(recorded).sort().join("|") !== FILE_KEYS.join("|") ||
+        typeof recorded.name !== "string" ||
+        !ENCRYPTED_FILE.test(recorded.name) ||
+        !Number.isSafeInteger(recorded.sizeBytes) || recorded.sizeBytes < 1 ||
+        typeof recorded.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(recorded.sha256) ||
+        recordedNames.has(recorded.name)) {
+      fail("Backup manifest file metadata is invalid.");
+    }
+    recordedNames.add(recorded.name);
+  }
   for (const actual of expected) {
-    const recorded = manifest.files.find(file => file?.name === actual.name);
+    const recorded = manifest.files.find(file => file.name === actual.name);
     if (!recorded || recorded.sizeBytes !== actual.sizeBytes || recorded.sha256 !== actual.sha256) {
       fail("Backup integrity check failed for " + actual.name + ".");
     }

@@ -185,8 +185,25 @@ Still open: physical iPhone Safari and Add to Home Screen acceptance, accessibil
 
 - [x] Restrict meal analysis to the approved lower-cost model and enforce a 3 MiB decoded image limit before quota consumption (Phase 32A).
 - [x] Cap nutrition lookups at five distinct ingredients per meal and two concurrent provider requests (Phase 32B).
-- [ ] Validate transcription audio container signatures against declared MIME types before quota consumption (Phase 32C PR pending).
+- [x] Validate transcription audio container signatures against declared MIME types before quota consumption (Phase 32C, merged PR #44).
 - [ ] Configure and verify independent OpenAI project spending budgets/alerts and abuse monitoring. Per-user hourly quotas do not protect against mass sign-up abuse or guarantee a dollar ceiling.
 - [ ] Verify the actual staging Supabase quota migration is applied to the approved AETHR staging project; CI simulation alone is not live database evidence.
 
 These changes do not establish a global provider rate limit, global dollar budget, backup/restore recovery point or production readiness. No production settings or live user data are changed by these code phases.
+
+
+## Phase 32D — AI provider spending and abuse controls
+
+- [x] Document implemented per-user request quotas, model/image/audio limits, timeouts and bounded nutrition lookup fan-out.
+- [ ] Configure and verify provider-side project spending budgets, usage alerts and emergency key-revocation procedure.
+- [ ] Verify the actual staging quota migration against the approved staging project; CI simulation is not live database evidence.
+
+## Phase 33A — backup manifest verification hardening
+
+- [x] Validate manifest metadata against an exact schema, canonical UTC timestamp and CLI-version format.
+- [x] Validate every file record, positive safe byte size and lowercase SHA-256 digest; reject unexpected encrypted SQL dump filenames.
+- [x] Exercise the actual local `create` and `verify` commands in CI, including a tampering case that must exit nonzero.
+- [ ] Create and verify an actual encrypted manual backup from a trusted Docker-capable environment with private staging connection details.
+- [ ] Complete an isolated restore drill after a separate disposable target and any associated cost are explicitly approved.
+
+Phase 33A is local-tooling hardening only. It does not establish a backup schedule, recovery point, recovery time, or successful restore.
