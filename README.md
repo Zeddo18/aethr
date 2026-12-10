@@ -218,7 +218,7 @@ Review and apply `supabase/phase37.sql` after Phase 36 to the dedicated AETHR st
 
 The authenticated **Progress → Progress Coach** page (`/coach/progress`) provides balanced habit reflection in English or Taglish. Users may optionally share four-week aggregate summaries of food-logging days, completed workouts and movement sessions/minutes/distance; raw diary and workout rows are aggregated on the server and are not sent to OpenAI. Sharing is off by default and chat history is not stored.
 
-Review and apply `supabase/phase38.sql` after Phase 37 to the dedicated AETHR staging project, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 38 documentation](docs/phase-38-progress-coach.md).
+The Phase 38 quota migration has been applied to the dedicated AETHR staging project and verified. It adds a separate per-user quota of six replies per UTC hour. See [Phase 38 documentation](docs/phase-38-progress-coach.md).
 
 
 ## Phase 38 — Progress Coach
