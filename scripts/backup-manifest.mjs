@@ -161,7 +161,7 @@ export async function signBackupManifest({ directory, privateKeyPath }) {
   const signaturePath = path.join(root, SIGNATURE_NAME);
   const handle = await fs.open(signaturePath, "wx", 0o600);
   try {
-    await handle.writeFile(signature.toString("base64") + "\\n", "utf8");
+    await handle.writeFile(signature.toString("base64") + "\n", "utf8");
   } finally {
     await handle.close();
   }
@@ -249,22 +249,22 @@ async function main(args) {
   }
   if (command === "verify") {
     const result = await verifyBackupManifest(directory);
-    process.stdout.write("Backup integrity verified; encrypted files: " + result.filesVerified + "\\n");
+    process.stdout.write("Backup integrity verified; encrypted files: " + result.filesVerified + "\n");
     return;
   }
   if (command === "keygen") {
     await generateBackupSigningKeyPair({ privateKeyPath: directory, publicKeyPath: value1 });
-    process.stdout.write("Ed25519 backup signing key pair created outside the repository. Keep the private key offline.\\n");
+    process.stdout.write("Ed25519 backup signing key pair created outside the repository. Keep the private key offline.\n");
     return;
   }
   if (command === "sign") {
     await signBackupManifest({ directory, privateKeyPath: value1 });
-    process.stdout.write("Backup manifest signed with Ed25519.\\n");
+    process.stdout.write("Backup manifest signed with Ed25519.\n");
     return;
   }
   if (command === "verify-signature") {
     await verifyBackupManifestSignature({ directory, publicKeyPath: value1 });
-    process.stdout.write("Backup manifest signature verified with Ed25519.\\n");
+    process.stdout.write("Backup manifest signature verified with Ed25519.\n");
     return;
   }
   fail("Usage: node scripts/backup-manifest.mjs create <external-backup-dir> qdbcdgtdkalashttdagt <supabase-cli-version> | verify <external-backup-dir> | keygen <external-private-key.pem> <external-public-key.pem> | sign <external-backup-dir> <external-private-key.pem> | verify-signature <external-backup-dir> <external-public-key.pem>");
