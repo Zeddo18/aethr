@@ -50,6 +50,9 @@ export async function POST(request: Request) {
   }
   const includeDiary = body.includeDiary === true;
 
+  const allowance = await consumeAiAllowance(supabase, "coach");
+  if (allowance !== "allowed") return aiQuotaError(allowance);
+
   let diaryContext = "The user has not opted to share their recent food diary. Do not imply you have seen it.";
   if (includeDiary) {
     const end = todayStr();
@@ -64,9 +67,6 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: "Your recent food diary could not be loaded. Try again or ask without diary context." }, { status: 503 });
     diaryContext = buildNutritionCoachContext((data ?? []) as NutritionCoachMeal[]);
   }
-
-  const allowance = await consumeAiAllowance(supabase, "coach");
-  if (allowance !== "allowed") return aiQuotaError(allowance);
 
   const system = [
     "You are AETHR Nutrition Coach, an educational wellness assistant.",
