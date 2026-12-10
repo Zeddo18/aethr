@@ -248,7 +248,7 @@ The Workout Coach requires `supabase/phase35.sql` after Phase 34. Before applyin
 Applied `phase35_workout_coach_quota` on December 11, 2026 to the confirmed active AETHR staging project after checking migration history. A subsequent migration listing confirmed the migration is recorded. A read-only SQL check confirmed `authenticated` can execute `public.consume_ai_quota(text)`, while `anon` and `PUBLIC` cannot. Supabase Security Advisor still flags the intentionally exposed SECURITY DEFINER RPC for review; it derives identity from `auth.uid()` and uses an empty search path. CI applies Phases 15, 34 and 35 to a disposable PostgreSQL database. Do not apply this migration to production.
 
 
-## Phase 36 — Run Coach staging migration (pending)
+## Phase 36 — Run Coach staging migration (applied December 11, 2026)
 
 The Run Coach requires `supabase/phase36.sql` after Phase 35. Before applying:
 
@@ -258,4 +258,4 @@ The Run Coach requires `supabase/phase36.sql` after Phase 35. Before applying:
 4. Apply Phase 36 to staging only after reviewing and merging this PR.
 5. Verify migration history and quota function grants, then run the protected staging read-only checks and disposable two-account quota verification where available.
 
-CI applies Phases 15, 34, 35 and 36 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production.
+Applied `phase36_run_coach_quota` on December 11, 2026 to the confirmed active AETHR staging project after checking migration history. A subsequent migration listing confirmed the migration is recorded. A read-only SQL check confirmed `authenticated` can execute `public.consume_ai_quota(text)`, while `anon` and `PUBLIC` cannot. Supabase Security Advisor still flags the intentionally exposed SECURITY DEFINER RPC for review; it derives identity from `auth.uid()` and uses an empty search path. CI applies Phases 15, 34, 35 and 36 to a disposable PostgreSQL database. Do not apply this migration to production.
