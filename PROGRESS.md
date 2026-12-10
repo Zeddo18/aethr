@@ -289,3 +289,14 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added regression tests that check agent/skill presence and essential safety boundaries.
 - Documented the distinction between repository coding-agent instructions and future in-app fitness agents. These profiles do not deploy background services or incur model/API usage by themselves.
 - No runtime app behavior, database schema, provider credentials, billing settings or user data changed.
+
+
+## Phase 34 — in-app Nutrition Coach (PR pending)
+
+- Added an authenticated single-turn Nutrition Coach at `/coach/nutrition`, linked from the existing AI Assistant.
+- Supports educational English/Taglish nutrition questions and balanced meal ideas.
+- Food diary context is off by default. Only an explicit per-request opt-in sends the authenticated user's last seven days of food entries (date, meal, food, amount and macros), capped at 40 rows.
+- The context formatter strips IDs, notes and other fields; chat history is not persisted.
+- Added a separate fail-closed database-backed quota of 8 coach replies per authenticated user per UTC hour. Existing parse and transcription limits remain unchanged.
+- Added Phase 34 SQL, CI disposable-PostgreSQL coverage, input/context tests and staging instructions.
+- Read-only Supabase migration listing on December 11, 2026 confirmed Phase 34 is not yet applied to the approved staging project. No live staging migration was applied, no provider key/billing setting changed, and no production user data was accessed.

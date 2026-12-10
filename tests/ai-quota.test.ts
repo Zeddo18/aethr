@@ -15,6 +15,12 @@ describe("Phase 15 persistent AI quota integration", () => {
     expect(c.rpc).toHaveBeenCalledWith("consume_ai_quota", { p_kind: "parse" });
   });
 
+  it("reserves a separate database-backed quota for Nutrition Coach replies", async () => {
+    const c = fakeClient({ data: true, error: null });
+    expect(await consumeAiAllowance(c, "coach")).toBe("allowed");
+    expect(c.rpc).toHaveBeenCalledWith("consume_ai_quota", { p_kind: "coach" });
+  });
+
   it("treats an exhausted database quota as a hard 429 without a provider call", async () => {
     const c = fakeClient({ data: false, error: null });
     const decision = await consumeAiAllowance(c, "transcribe");
@@ -42,6 +48,7 @@ describe("Phase 15 persistent AI quota integration", () => {
     const routes = [
       ["app/api/ai/parse/route.ts", 'consumeAiAllowance(supabase, "parse")'],
       ["app/api/ai/transcribe/route.ts", 'consumeAiAllowance(supabase, "transcribe")'],
+      ["app/api/coach/nutrition/route.ts", 'consumeAiAllowance(supabase, "coach")'],
     ];
     for (const [path, reservation] of routes) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
@@ -56,6 +63,7 @@ describe("Phase 15 persistent AI quota integration", () => {
     const routes = [
       "app/api/ai/parse/route.ts",
       "app/api/ai/transcribe/route.ts",
+      "app/api/coach/nutrition/route.ts",
     ];
     for (const path of routes) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
@@ -91,7 +99,7 @@ describe("Phase 15 persistent AI quota integration", () => {
   });
 
   it("requires provider timeouts and an immediate fail-closed return on quota denial", () => {
-    for (const path of ["app/api/ai/parse/route.ts", "app/api/ai/transcribe/route.ts"]) {
+    for (const path of ["app/api/ai/parse/route.ts", "app/api/ai/transcribe/route.ts", "app/api/coach/nutrition/route.ts"]) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
       const quota = source.indexOf("consumeAiAllowance(supabase");
       const denied = source.indexOf('if (allowance !== "allowed") return aiQuotaError(allowance);');

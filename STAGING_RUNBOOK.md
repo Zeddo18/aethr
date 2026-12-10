@@ -220,3 +220,16 @@ No production resources were accessed. No credentials or secret values were expo
 
 **Phase 21D status: COMPLETE.** A future rerun must remain manual, use `main`, the protected `aethr-staging` environment and disposable staging-only accounts. Stop on any preflight, isolation, write-policy, cleanup or restoration failure.
 
+
+
+## Phase 34 — Nutrition Coach staging migration (pending)
+
+The Nutrition Coach requires `supabase/phase34.sql` after the already-applied Phase 15 quota schema. Before applying:
+
+1. Confirm the target is the dedicated AETHR staging project `qdbcdgtdkalashttdagt`.
+2. Inspect Supabase migration history and the existing `public.consume_ai_quota(text)` function and private quota constraint. Do not replay Phase 15.
+3. Review `supabase/phase34.sql`; it preserves parse (12/hour) and transcription (4/hour) limits and adds coach (8/hour) per authenticated user.
+4. Apply Phase 34 to staging only, then run the protected staging preflight/read-only checks and the approved two-account quota test if available.
+5. Confirm that an unauthenticated caller cannot execute the RPC, one account cannot spend another account's quota, and the coach endpoint fails closed if the migration is absent.
+
+The CI disposable PostgreSQL test applies Phase 15 then Phase 34 and validates the quota behavior. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production as part of this PR.

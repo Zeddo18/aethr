@@ -177,3 +177,10 @@ AETHR includes repository-native specialist agent profiles and reusable workflow
 - `AGENTS.md` — repository-wide privacy, safety, testing and merge rules.
 
 These are instructions for compatible coding assistants. They are not deployed application services, do not run autonomously in production, and do not add AI provider calls or billing.
+
+
+## Phase 34 — Nutrition Coach
+
+The authenticated **AI Assistant → Nutrition Coach** page (`/coach/nutrition`) answers educational nutrition questions in English or Taglish. Users may optionally share their last seven days of food diary entries for a single answer; this is off by default. Chat history is not stored.
+
+Before using the feature in staging, review and apply `supabase/phase34.sql` to the dedicated AETHR staging project only, after checking migration history. It adds a separate per-user quota of eight coach replies per UTC hour. See [Phase 34 documentation](docs/phase-34-nutrition-coach.md). A server-side `OPENAI_API_KEY` and approved model configuration are required; no provider key belongs in a public client variable.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type AiRequestKind = "parse" | "transcribe";
+export type AiRequestKind = "parse" | "transcribe" | "coach";
 export type AiQuotaDecision = "allowed" | "limited" | "unavailable";
 
 /**
@@ -26,12 +26,12 @@ export async function consumeAiAllowance(
 export function aiQuotaError(decision: Exclude<AiQuotaDecision, "allowed">) {
   if (decision === "limited") {
     return NextResponse.json(
-      { error: "You've reached the AI request limit for this hour. You can still log meals manually." },
+      { error: "You've reached the AI request limit for this hour. Manual food logging and tracking still work." },
       { status: 429, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } },
     );
   }
   return NextResponse.json(
-    { error: "AI is temporarily unavailable until usage protection is configured. Manual food logging still works." },
+    { error: "AI is temporarily unavailable until usage protection is configured. Manual food logging and tracking still work." },
     { status: 503, headers: { "Cache-Control": "no-store" } },
   );
 }
