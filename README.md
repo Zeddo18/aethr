@@ -184,3 +184,10 @@ These are instructions for compatible coding assistants. They are not deployed a
 The authenticated **AI Assistant → Nutrition Coach** page (`/coach/nutrition`) answers educational nutrition questions in English or Taglish. Users may optionally share their last seven days of food diary entries for a single answer; this is off by default. Chat history is not stored.
 
 Before using the feature in staging, review and apply `supabase/phase34.sql` to the dedicated AETHR staging project only, after checking migration history. It adds a separate per-user quota of eight coach replies per UTC hour. See [Phase 34 documentation](docs/phase-34-nutrition-coach.md). A server-side `OPENAI_API_KEY` and approved model configuration are required; no provider key belongs in a public client variable.
+
+
+## Phase 35 — Workout Coach
+
+The authenticated **Gym → Workout Coach** page (`/coach/workout`) provides educational exercise explanations and balanced training ideas in English or Taglish. Users may optionally share their last 14 days of workout sessions and sets for a single answer; this is off by default. Chat history is not stored.
+
+Before using this feature in staging, review and apply `supabase/phase35.sql` after Phase 34, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 35 documentation](docs/phase-35-workout-coach.md).

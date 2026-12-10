@@ -291,7 +291,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - No runtime app behavior, database schema, provider credentials, billing settings or user data changed.
 
 
-## Phase 34 — in-app Nutrition Coach (PR pending)
+## Phase 34 — in-app Nutrition Coach (merged PR #51; staging quota migration applied)
 
 - Added an authenticated single-turn Nutrition Coach at `/coach/nutrition`, linked from the existing AI Assistant.
 - Supports educational English/Taglish nutrition questions and balanced meal ideas.
@@ -299,4 +299,15 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - The context formatter strips IDs, notes and other fields; chat history is not persisted.
 - Added a separate fail-closed database-backed quota of 8 coach replies per authenticated user per UTC hour. Existing parse and transcription limits remain unchanged.
 - Added Phase 34 SQL, CI disposable-PostgreSQL coverage, input/context tests and staging instructions.
-- Read-only Supabase migration listing on December 11, 2026 confirmed Phase 34 is not yet applied to the approved staging project. No live staging migration was applied, no provider key/billing setting changed, and no production user data was accessed.
+- PR #51 merged to main as `3016e69a927b4cc6526481d1ca2118c5448529b7`. Applied migration `phase34_nutrition_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified the migration is recorded and the quota RPC grants execution only to `authenticated` (not `anon` or `PUBLIC`).
+
+
+## Phase 35 — in-app Workout Coach (PR pending)
+
+- Added an authenticated single-turn Workout Coach at `/coach/workout`, linked from the Gym tracker.
+- Supports educational strength-training, exercise and recovery questions in English or Taglish.
+- Workout history is off by default. Per request, users may opt in to share only the last 14 days: up to 12 session titles/dates/completion states and up to 80 logged sets.
+- History queries are filtered by the authenticated user's `user_id`. Session IDs are replaced by ordinal references; notes, GPS, profile and account data are not sent.
+- Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour; existing AI quotas remain unchanged.
+- Added Phase 35 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
+- No live Phase 35 staging migration applied, no provider key or billing setting changed, and no user data accessed.

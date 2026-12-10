@@ -11,18 +11,19 @@ This document separates controls implemented by AETHR from controls that must be
 | Meal analysis quota | 12 requests per authenticated user per UTC hour |
 | Voice transcription quota | 4 requests per authenticated user per UTC hour |
 | Nutrition Coach quota | 8 replies per authenticated user per UTC hour (requires Phase 34 migration) |
+| Workout Coach quota | 6 replies per authenticated user per UTC hour (requires Phase 35 migration) |
 | Quota reservation | Atomic Supabase RPC reservation happens before the OpenAI request |
 | Quota failure | HTTP 429 when exhausted; HTTP 503 when quota protection is unavailable |
 | Meal model | Only `gpt-4o-mini`; unsupported `OPENAI_MODEL` values fail closed |
 | Meal text | Maximum 1,000 characters |
 | Meal image | Canonical JPEG, PNG or WebP data URL; maximum 3 MiB decoded |
 | Meal model output | Maximum 650 output tokens |
-| OpenAI request timeout | 25 seconds for meal analysis, transcription and Nutrition Coach |
+| OpenAI request timeout | 25 seconds for meal analysis, transcription, Nutrition Coach and Workout Coach |
 | Audio upload | Maximum 8 MB; transcription uses `whisper-1` |
 | Audio container signature | Leading bytes must match the declared WebM, MP4/M4A, MPEG or WAV MIME type before quota reservation |
 | Nutrition lookup | Maximum five distinct Open Food Facts lookups per meal; at most two at a time |
 
-A quota token is consumed before calling OpenAI. A provider failure or timeout still consumes that request token. The per-user counters are separate for meal analysis, transcription and Nutrition Coach. The Nutrition Coach uses its own eight-request counter and does not consume the meal-analysis or transcription allowance.
+A quota token is consumed before calling OpenAI. A provider failure or timeout still consumes that request token. The per-user counters are separate for meal analysis, transcription, Nutrition Coach and Workout Coach. The Nutrition Coach uses its own eight-request counter and does not consume the meal-analysis or transcription allowance.
 
 ## 2. Important limits and gaps
 

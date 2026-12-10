@@ -63,7 +63,7 @@ export default function PrivacyNoticePage() {
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
           <li><strong>Supabase:</strong> provides account authentication and the database where AETHR account records are stored.</li>
           <li><strong>Vercel:</strong> hosts the AETHR web application and deployment. Hosting infrastructure may process technical request and diagnostic information.</li>
-          <li><strong>OpenAI:</strong> when you request AI meal analysis, AETHR sends the meal description and any selected food photo to the OpenAI API. When you request voice transcription, AETHR sends the recording to the transcription API. When you ask the Nutrition Coach a question, the question is sent to the OpenAI API. If you explicitly opt in for that request, AETHR also sends up to 40 food diary entries from the last seven days, limited to dates, meal types, food names, portions and logged nutrition values. Diary sharing is off by default. The coach does not save chat history in AETHR. Do not include information you do not want processed by that provider.</li>
+          <li><strong>OpenAI:</strong> when you request AI meal analysis, AETHR sends the meal description and any selected food photo to the OpenAI API. When you request voice transcription, AETHR sends the recording to the transcription API. When you ask the Nutrition Coach or Workout Coach a question, the question is sent to the OpenAI API. If you explicitly opt in for that request, AETHR also sends up to 40 food diary entries from the last seven days, limited to dates, meal types, food names, portions and logged nutrition values, or up to 12 workout sessions and 80 logged sets from the last 14 days, limited to workout titles, dates, completion status, exercise names, sets, reps and weights. Both forms of history sharing are off by default. The coach does not save chat history in AETHR. Do not include information you do not want processed by that provider.</li>
           <li><strong>Open Food Facts:</strong> food search sends the search term, barcode lookup sends the barcode, and AI meal analysis may send the identified food names for nutrition lookup.</li>
         </ul>
         <p className="text-sm leading-6 text-muted">
@@ -130,7 +130,7 @@ export default function PrivacyNoticePage() {
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
           <li>Leave optional profile fields blank or update them in Profile.</li>
           <li>Use manual food entry instead of AI, photos or voice transcription.</li>
-          <li>Use the Nutrition Coach without sharing your diary, or leave the optional diary-sharing checkbox off.</li>
+          <li>Use either coach without sharing history, or leave the optional history-sharing checkbox off.</li>
           <li>Deny camera, microphone or location permissions; manual alternatives remain available for the related features.</li>
           <li>Keep in-app reminders turned off or change their preferences in Settings.</li>
           <li>Request a JSON copy from Settings → Account and privacy.</li>

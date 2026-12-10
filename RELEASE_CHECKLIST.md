@@ -216,8 +216,22 @@ Phase 33A is local-tooling hardening only. It does not establish a backup schedu
 - [x] Minimize diary context to the user's own last seven days, 40 rows maximum, without IDs or notes.
 - [x] Add a separate fail-closed per-user coach quota (8/hour) and preserve existing AI quotas.
 - [x] Add CI migration coverage, API-order tests, context minimization tests and operator documentation.
-- [ ] Apply Phase 34 to the approved staging project after checking migration history.
+- [x] Apply Phase 34 to the approved staging project after checking migration history; verify migration record and quota function grants.
 - [ ] Verify the live staging coach flow with a disposable account, including both diary opt-in and opt-out.
 - [ ] Independently verify OpenAI project usage alerts and budget behavior.
 
 This PR does not store coach conversations, apply a live database migration, configure provider billing, or certify production readiness.
+
+
+## Phase 35 — in-app Workout Coach
+
+- [x] Add an authenticated single-turn Workout Coach page and API.
+- [x] Keep workout-history sharing off by default and require per-request opt-in.
+- [x] Minimize history to the user's own last 14 days, up to 12 sessions and 80 sets, without account IDs, notes or GPS.
+- [x] Add a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
+- [x] Add CI migration coverage, privacy/data-minimization tests and operator documentation.
+- [ ] Apply Phase 35 to the approved staging project after checking migration history.
+- [ ] Verify the live staging flow with a disposable account, including history opt-in and opt-out.
+- [ ] Independently verify provider-side usage alerts and budget behavior.
+
+This PR does not store coach conversations, apply a live database migration, configure provider billing or certify production readiness.

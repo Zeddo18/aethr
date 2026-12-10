@@ -222,7 +222,7 @@ No production resources were accessed. No credentials or secret values were expo
 
 
 
-## Phase 34 — Nutrition Coach staging migration (pending)
+## Phase 34 — Nutrition Coach staging migration (applied December 11, 2026)
 
 The Nutrition Coach requires `supabase/phase34.sql` after the already-applied Phase 15 quota schema. Before applying:
 
@@ -233,3 +233,16 @@ The Nutrition Coach requires `supabase/phase34.sql` after the already-applied Ph
 5. Confirm that an unauthenticated caller cannot execute the RPC, one account cannot spend another account's quota, and the coach endpoint fails closed if the migration is absent.
 
 The CI disposable PostgreSQL test applies Phase 15 then Phase 34 and validates the quota behavior. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production as part of this PR.
+
+
+## Phase 35 — Workout Coach staging migration (pending)
+
+The Workout Coach requires `supabase/phase35.sql` after Phase 34. Before applying:
+
+1. Confirm the target is the dedicated AETHR staging project `qdbcdgtdkalashttdagt`.
+2. Inspect the migration history; do not replay Phase 34 or earlier migrations.
+3. Review the quota migration. It preserves parse 12/hour, transcription 4/hour, Nutrition Coach 8/hour and adds Workout Coach 6/hour per authenticated user.
+4. Apply Phase 35 to staging only after reviewing this PR and confirming the target.
+5. Run the protected staging read-only checks and disposable two-account quota verification where available.
+
+CI applies Phases 15, 34 and 35 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production as part of this PR.
