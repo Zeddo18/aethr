@@ -28,3 +28,30 @@ Keep the directory private and encrypted at rest. A checksum confirms file integ
 ## Verification limits
 
 This is local tooling tested with synthetic encrypted-file fixtures, including the actual `create` and `verify` command-line entry points and nonzero exit behavior on tampering. No actual AETHR backup has been created or verified by this phase. The user's previously reported Docker/WSL2 limitation remains; a trusted Docker-capable environment and private staging connection details are still needed for a real export. No restore drill, migration, staging mutation, production change, paid service or new hosted project is included.
+
+## Optional authenticity signature (Phase 33B)
+
+A SHA-256 manifest detects accidental corruption, but a person who can replace both a dump and its manifest could recompute the hashes. For authenticity, the helper supports an optional detached Ed25519 signature.
+
+Generate a key pair in a private directory outside the repository:
+
+```sh
+npm run backup:manifest -- keygen /secure/offline/aethr-backup-private.pem /secure/ops/aethr-backup-public.pem
+```
+
+Keep the private key offline or in an approved private key store. Never upload it with the encrypted backup, place it in the repository, or paste it into chat. Distribute the public key through a separate trusted channel and verify its fingerprint out of band.
+
+After creating the manifest, sign it:
+
+```sh
+npm run backup:manifest -- sign /absolute/path/to/encrypted-backup /secure/offline/aethr-backup-private.pem
+```
+
+Verify both file integrity and signature before any restore:
+
+```sh
+npm run backup:manifest -- verify /absolute/path/to/encrypted-backup
+npm run backup:manifest -- verify-signature /absolute/path/to/encrypted-backup /secure/ops/aethr-backup-public.pem
+```
+
+The signature covers the exact manifest bytes. Changing the manifest or using a different public key causes verification to fail. The signature file is a detached sidecar named `aethr-backup-manifest.json.sig`. Signing does not encrypt the dump, authenticate the source database, protect a compromised private key, or prove a restore will succeed. Do not rely on a public key stored beside an untrusted backup as the only trust anchor.
