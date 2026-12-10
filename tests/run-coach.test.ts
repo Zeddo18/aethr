@@ -21,7 +21,7 @@ describe("Phase 36 Run Coach quota migration", () => {
     expect(sql).toContain("set search_path = ''");
     expect(sql).toContain("auth.uid()");
     expect(read(".github/workflows/verify.yml"))
-      .toContain("supabase/phase35.sql supabase/phase36.sql supabase/phase16.sql");
+      .toContain("supabase/phase35.sql supabase/phase36.sql supabase/phase37.sql supabase/phase16.sql");
   });
 });
 
