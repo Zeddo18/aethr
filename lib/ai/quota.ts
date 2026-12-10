@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type AiRequestKind = "parse" | "transcribe" | "coach" | "workout_coach" | "run_coach" | "recovery_coach";
+export type AiRequestKind = "parse" | "transcribe" | "coach" | "workout_coach" | "run_coach" | "recovery_coach" | "progress_coach";
 export type AiQuotaDecision = "allowed" | "limited" | "unavailable";
 
 /**

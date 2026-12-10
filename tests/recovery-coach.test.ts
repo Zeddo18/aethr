@@ -22,7 +22,7 @@ describe("Phase 37 Recovery Coach quota migration", () => {
     expect(sql).toContain("set search_path = ''");
     expect(sql).toContain("auth.uid()");
     expect(read(".github/workflows/verify.yml"))
-      .toContain("supabase/phase36.sql supabase/phase37.sql supabase/phase16.sql");
+      .toContain("supabase/phase36.sql supabase/phase37.sql supabase/phase38.sql supabase/phase16.sql");
   });
 });
 
