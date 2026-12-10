@@ -4,7 +4,7 @@
  * This tool never connects to Supabase, reads credentials, encrypts data, or
  * performs a restore. It only hashes already-encrypted files outside the repo.
  */
-import { createHash } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -96,6 +96,100 @@ export async function createBackupManifest({ directory, projectRef, supabaseCliV
   return manifest;
 }
 
+
+export const SIGNATURE_NAME = MANIFEST_NAME + ".sig";
+
+async function safeKeyFile(filePath) {
+  const resolved = await fs.realpath(path.resolve(filePath));
+  const stat = await fs.lstat(resolved);
+  if (!stat.isFile() || stat.isSymbolicLink()) fail("Signing key must be a regular, non-symlink file.");
+  const repo = await fs.realpath(repositoryRoot);
+  const relative = path.relative(repo, resolved);
+  if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
+    fail("Signing keys must be stored outside the Git repository.");
+  }
+  return resolved;
+}
+
+export async function generateBackupSigningKeyPair({ privateKeyPath, publicKeyPath }) {
+  const privatePath = path.resolve(privateKeyPath);
+  const publicPath = path.resolve(publicKeyPath);
+  if (privatePath === publicPath) fail("Private and public key paths must be different.");
+  await safeDirectory(path.dirname(privatePath));
+  await safeDirectory(path.dirname(publicPath));
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const privatePem = privateKey.export({ type: "pkcs8", format: "pem" });
+  const publicPem = publicKey.export({ type: "spki", format: "pem" });
+  const privateHandle = await fs.open(privatePath, "wx", 0o600);
+  try {
+    await privateHandle.writeFile(privatePem);
+  } finally {
+    await privateHandle.close();
+  }
+  try {
+    const publicHandle = await fs.open(publicPath, "wx", 0o644);
+    try {
+      await publicHandle.writeFile(publicPem);
+    } finally {
+      await publicHandle.close();
+    }
+  } catch (error) {
+    await fs.rm(privatePath, { force: true });
+    throw error;
+  }
+  return { privateKeyPath: privatePath, publicKeyPath: publicPath };
+}
+
+export async function signBackupManifest({ directory, privateKeyPath }) {
+  const root = await safeDirectory(directory);
+  const keyPath = await safeKeyFile(privateKeyPath);
+  const manifestPath = path.join(root, MANIFEST_NAME);
+  const manifestStat = await fs.lstat(manifestPath).catch(() => null);
+  if (!manifestStat?.isFile() || manifestStat.isSymbolicLink()) fail("Backup manifest is missing or is not a regular file.");
+  const manifestBytes = await fs.readFile(manifestPath);
+  let key;
+  try {
+    key = createPrivateKey(await fs.readFile(keyPath));
+  } catch {
+    fail("Unable to read a valid Ed25519 private key.");
+  }
+  if (key.asymmetricKeyType !== "ed25519") fail("Backup signing requires an Ed25519 private key.");
+  const signature = cryptoSign(null, manifestBytes, key);
+  const signaturePath = path.join(root, SIGNATURE_NAME);
+  const handle = await fs.open(signaturePath, "wx", 0o600);
+  try {
+    await handle.writeFile(signature.toString("base64") + "\\n", "utf8");
+  } finally {
+    await handle.close();
+  }
+  return { signaturePath, algorithm: "Ed25519" };
+}
+
+export async function verifyBackupManifestSignature({ directory, publicKeyPath }) {
+  const root = await safeDirectory(directory);
+  await verifyBackupManifest(root);
+  const keyPath = await safeKeyFile(publicKeyPath);
+  const signaturePath = path.join(root, SIGNATURE_NAME);
+  const signatureStat = await fs.lstat(signaturePath).catch(() => null);
+  if (!signatureStat?.isFile() || signatureStat.isSymbolicLink() || signatureStat.size > 256) {
+    fail("Backup manifest signature is missing or invalid.");
+  }
+  const encoded = (await fs.readFile(signaturePath, "utf8")).trim();
+  if (!/^[A-Za-z0-9+/]{86}==$/.test(encoded)) fail("Backup manifest signature encoding is invalid.");
+  const signature = Buffer.from(encoded, "base64");
+  if (signature.length !== 64 || signature.toString("base64") !== encoded) fail("Backup manifest signature encoding is invalid.");
+  let key;
+  try {
+    key = createPublicKey(await fs.readFile(keyPath));
+  } catch {
+    fail("Unable to read a valid Ed25519 public key.");
+  }
+  if (key.asymmetricKeyType !== "ed25519") fail("Backup verification requires an Ed25519 public key.");
+  const valid = cryptoVerify(null, await fs.readFile(path.join(root, MANIFEST_NAME)), key, signature);
+  if (!valid) fail("Backup manifest signature verification failed.");
+  return { algorithm: "Ed25519", signatureVerified: true };
+}
+
 export async function verifyBackupManifest(directory) {
   const root = await safeDirectory(directory);
   const manifestPath = path.join(root, MANIFEST_NAME);
@@ -144,18 +238,33 @@ export async function verifyBackupManifest(directory) {
 }
 
 async function main(args) {
-  const [command, directory, projectRef, cliVersion] = args;
+  const [command, directory, value1, value2] = args;
   if (command === "create") {
-    const manifest = await createBackupManifest({ directory, projectRef, supabaseCliVersion: cliVersion });
-    process.stdout.write("Manifest created for approved staging project; encrypted files: " + manifest.files.length + "\n");
+    const manifest = await createBackupManifest({ directory, projectRef: value1, supabaseCliVersion: value2 });
+    process.stdout.write("Manifest created for approved staging project; encrypted files: " + manifest.files.length + "\\n");
     return;
   }
   if (command === "verify") {
     const result = await verifyBackupManifest(directory);
-    process.stdout.write("Backup integrity verified; encrypted files: " + result.filesVerified + "\n");
+    process.stdout.write("Backup integrity verified; encrypted files: " + result.filesVerified + "\\n");
     return;
   }
-  fail("Usage: node scripts/backup-manifest.mjs create <external-backup-dir> qdbcdgtdkalashttdagt <supabase-cli-version> | verify <external-backup-dir>");
+  if (command === "keygen") {
+    await generateBackupSigningKeyPair({ privateKeyPath: directory, publicKeyPath: value1 });
+    process.stdout.write("Ed25519 backup signing key pair created outside the repository. Keep the private key offline.\\n");
+    return;
+  }
+  if (command === "sign") {
+    await signBackupManifest({ directory, privateKeyPath: value1 });
+    process.stdout.write("Backup manifest signed with Ed25519.\\n");
+    return;
+  }
+  if (command === "verify-signature") {
+    await verifyBackupManifestSignature({ directory, publicKeyPath: value1 });
+    process.stdout.write("Backup manifest signature verified with Ed25519.\\n");
+    return;
+  }
+  fail("Usage: node scripts/backup-manifest.mjs create <external-backup-dir> qdbcdgtdkalashttdagt <supabase-cli-version> | verify <external-backup-dir> | keygen <external-private-key.pem> <external-public-key.pem> | sign <external-backup-dir> <external-private-key.pem> | verify-signature <external-backup-dir> <external-public-key.pem>");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
