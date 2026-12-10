@@ -197,7 +197,7 @@ describe("Phase 29B encrypted backup manifest", () => {
     const manifestPath = path.join(backup, "aethr-backup-manifest.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     manifest.createdAt = "2026-12-10T00:00:00.000Z";
-    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\\n");
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
     await expect(verifyBackupManifestSignature({ directory: backup, publicKeyPath: keys.publicKeyPath }))
       .rejects.toThrow(/signature verification failed/);
   });
