@@ -14,6 +14,7 @@ This document separates controls implemented by AETHR from controls that must be
 | Workout Coach quota | 6 replies per authenticated user per UTC hour (Phase 35 migration applied to staging) |
 | Run Coach quota | 6 replies per authenticated user per UTC hour (Phase 36 migration applied to staging) |
 | Recovery Coach quota | 6 replies per authenticated user per UTC hour (requires Phase 37 migration) |
+| Recovery Coach quota | 6 replies per authenticated user per UTC hour (requires Phase 37 migration) |
 | Quota reservation | Atomic Supabase RPC reservation happens before the OpenAI request |
 | Quota failure | HTTP 429 when exhausted; HTTP 503 when quota protection is unavailable |
 | Meal model | Only `gpt-4o-mini`; unsupported `OPENAI_MODEL` values fail closed |
