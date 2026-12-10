@@ -1,0 +1,58 @@
+-- Phase 34 — separate, persistent quota for the opt-in Nutrition Coach.
+-- Apply ONLY after confirming the intended AETHR staging project and reviewing
+-- its current migration history. This migration does not alter existing counters.
+-- Policy: at most 8 coach replies per authenticated user per UTC hour.
+-- No chat history is stored by this feature.
+
+begin;
+
+alter table aethr_private.ai_request_quota
+  drop constraint if exists ai_request_quota_request_kind_check;
+
+alter table aethr_private.ai_request_quota
+  add constraint ai_request_quota_request_kind_check
+  check (request_kind in ('parse', 'transcribe', 'coach'));
+
+create or replace function public.consume_ai_quota(p_kind text)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_limit integer;
+  v_count integer;
+  v_window timestamptz := date_trunc('hour', now());
+begin
+  if v_user is null then
+    return false;
+  end if;
+
+  case p_kind
+    when 'parse' then v_limit := 12;
+    when 'transcribe' then v_limit := 4;
+    when 'coach' then v_limit := 8;
+    else return false;
+  end case;
+
+  delete from aethr_private.ai_request_quota
+    where user_id = v_user and window_start < v_window - interval '48 hours';
+
+  insert into aethr_private.ai_request_quota
+    (user_id, request_kind, window_start, request_count)
+  values (v_user, p_kind, v_window, 1)
+  on conflict (user_id, request_kind, window_start) do update
+    set request_count = aethr_private.ai_request_quota.request_count + 1
+    where aethr_private.ai_request_quota.request_count < v_limit
+  returning request_count into v_count;
+
+  return v_count is not null;
+end;
+$$;
+
+revoke all on function public.consume_ai_quota(text) from public, anon, authenticated;
+grant execute on function public.consume_ai_quota(text) to authenticated;
+
+commit;
