@@ -100,7 +100,10 @@ export async function createBackupManifest({ directory, projectRef, supabaseCliV
 export const SIGNATURE_NAME = MANIFEST_NAME + ".sig";
 
 async function safeKeyFile(filePath) {
-  const resolved = await fs.realpath(path.resolve(filePath));
+  const requestedPath = path.resolve(filePath);
+  const requestedStat = await fs.lstat(requestedPath);
+  if (requestedStat.isSymbolicLink()) fail("Signing key must not be a symlink.");
+  const resolved = await fs.realpath(requestedPath);
   const stat = await fs.lstat(resolved);
   if (!stat.isFile() || stat.isSymbolicLink()) fail("Signing key must be a regular, non-symlink file.");
   const repo = await fs.realpath(repositoryRoot);
@@ -241,7 +244,7 @@ async function main(args) {
   const [command, directory, value1, value2] = args;
   if (command === "create") {
     const manifest = await createBackupManifest({ directory, projectRef: value1, supabaseCliVersion: value2 });
-    process.stdout.write("Manifest created for approved staging project; encrypted files: " + manifest.files.length + "\\n");
+    process.stdout.write("Manifest created for approved staging project; encrypted files: " + manifest.files.length + "\n");
     return;
   }
   if (command === "verify") {
