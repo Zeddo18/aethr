@@ -146,6 +146,7 @@ export async function generateBackupSigningKeyPair({ privateKeyPath, publicKeyPa
 export async function signBackupManifest({ directory, privateKeyPath }) {
   const root = await safeDirectory(directory);
   const keyPath = await safeKeyFile(privateKeyPath);
+  await verifyBackupManifest(root);
   const manifestPath = path.join(root, MANIFEST_NAME);
   const manifestStat = await fs.lstat(manifestPath).catch(() => null);
   if (!manifestStat?.isFile() || manifestStat.isSymbolicLink()) fail("Backup manifest is missing or is not a regular file.");
