@@ -216,7 +216,7 @@ Phase 33A is local-tooling hardening only. It does not establish a backup schedu
 - [x] Minimize diary context to the user's own last seven days, 40 rows maximum, without IDs or notes.
 - [x] Add a separate fail-closed per-user coach quota (8/hour) and preserve existing AI quotas.
 - [x] Add CI migration coverage, API-order tests, context minimization tests and operator documentation.
-- [ ] Apply Phase 34 to the approved staging project after checking migration history.
+- [x] Apply Phase 34 to the approved staging project after checking migration history; verify migration record and quota function grants.
 - [ ] Verify the live staging coach flow with a disposable account, including both diary opt-in and opt-out.
 - [ ] Independently verify OpenAI project usage alerts and budget behavior.
 
