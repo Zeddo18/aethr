@@ -299,4 +299,4 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - The context formatter strips IDs, notes and other fields; chat history is not persisted.
 - Added a separate fail-closed database-backed quota of 8 coach replies per authenticated user per UTC hour. Existing parse and transcription limits remain unchanged.
 - Added Phase 34 SQL, CI disposable-PostgreSQL coverage, input/context tests and staging instructions.
-- No live staging migration was applied, no provider key/billing setting changed, and no production user data was accessed.
+- Read-only Supabase migration listing on December 11, 2026 confirmed Phase 34 is not yet applied to the approved staging project. No live staging migration was applied, no provider key/billing setting changed, and no production user data was accessed.
