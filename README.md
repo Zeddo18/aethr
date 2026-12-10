@@ -204,7 +204,7 @@ The Phase 36 quota migration has been applied to the dedicated AETHR staging pro
 
 The authenticated **Recovery → Recovery Coach** page (`/coach/recovery`) provides educational rest, sleep-routine and recovery guidance in English or Taglish. Users may optionally share up to 14 recent recovery journal summaries for one answer; this is off by default. Only derived sleep duration and selected wellness reflections are sent; notes and exact sleep timestamps are excluded. Chat history is not stored.
 
-Review and apply `supabase/phase37.sql` after Phase 36 to the dedicated AETHR staging project, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 37 documentation](docs/phase-37-recovery-coach.md).
+The Phase 37 quota migration has been applied to the dedicated AETHR staging project and verified. It adds a separate per-user quota of six replies per UTC hour. See [Phase 37 documentation](docs/phase-37-recovery-coach.md).
 
 
 ## Phase 37 — Recovery Coach
