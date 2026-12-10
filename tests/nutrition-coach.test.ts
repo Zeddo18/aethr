@@ -115,6 +115,6 @@ describe("Nutrition Coach UI consent defaults", () => {
     expect(ui).toContain("checked={includeDiary}");
     expect(ui).toContain("includeDiary })");
     expect(ui).toContain("This choice resets when the page reloads.");
-    expect(ui).toContain("Your chat is not saved as conversation history.");
+    expect(ui).toContain("AETHR does not save chat history.");
   });
 });
