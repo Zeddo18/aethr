@@ -99,7 +99,7 @@ describe("Phase 15 persistent AI quota integration", () => {
   });
 
   it("requires provider timeouts and an immediate fail-closed return on quota denial", () => {
-    for (const path of ["app/api/ai/parse/route.ts", "app/api/ai/transcribe/route.ts"]) {
+    for (const path of ["app/api/ai/parse/route.ts", "app/api/ai/transcribe/route.ts", "app/api/coach/nutrition/route.ts"]) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
       const quota = source.indexOf("consumeAiAllowance(supabase");
       const denied = source.indexOf('if (allowance !== "allowed") return aiQuotaError(allowance);');
