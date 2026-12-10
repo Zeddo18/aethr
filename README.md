@@ -190,11 +190,11 @@ Before using the feature in staging, review and apply `supabase/phase34.sql` to 
 
 The authenticated **Gym → Workout Coach** page (`/coach/workout`) provides educational exercise explanations and balanced training ideas in English or Taglish. Users may optionally share their last 14 days of workout sessions and sets for a single answer; this is off by default. Chat history is not stored.
 
-Before using this feature in staging, review and apply `supabase/phase35.sql` after Phase 34, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 35 documentation](docs/phase-35-workout-coach.md).
+The Phase 35 quota migration has been applied to the dedicated AETHR staging project and verified. It adds a separate per-user quota of six replies per UTC hour. See [Phase 35 documentation](docs/phase-35-workout-coach.md).
 
 
 ## Phase 36 — Run Coach
 
 The authenticated **Run & Walk → Run Coach** page (`/coach/run`) provides educational running and walking guidance in English or Taglish. Users may optionally share up to 20 activity summaries from the last 14 days for a single answer; this is off by default. GPS route points and notes are excluded, and chat history is not stored.
 
-Before using this feature in staging, review and apply `supabase/phase36.sql` after Phase 35, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 36 documentation](docs/phase-36-run-coach.md).
+The Phase 36 quota migration has been applied to the dedicated AETHR staging project and verified. It adds a separate per-user quota of six replies per UTC hour. See [Phase 36 documentation](docs/phase-36-run-coach.md).
