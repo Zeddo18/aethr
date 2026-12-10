@@ -32,6 +32,9 @@ describe("Nutrition Coach request privacy and validation", () => {
     expect(body).toBeGreaterThan(origin);
     expect(quota).toBeGreaterThan(body);
     expect(provider).toBeGreaterThan(quota);
+    const diaryQuery = route.indexOf('.from("meal_entries")');
+    expect(diaryQuery).toBeGreaterThan(quota);
+    expect(provider).toBeGreaterThan(diaryQuery);
   });
 
   it("loads only the authenticated user's recent food diary when explicit opt-in is true", () => {
