@@ -1,4 +1,5 @@
 export type WorkoutCoachSession = {
+  id: string;
   title: string;
   started_at: string;
   finished_at: string | null;
@@ -16,27 +17,28 @@ export function buildWorkoutCoachContext(
   sessions: WorkoutCoachSession[],
   sets: WorkoutCoachSet[],
 ): string {
-  const allowedSessions = sessions.slice(0, 12).flatMap(session => {
-    if (!session || typeof session.title !== "string" || !session.title.trim() ||
+  const sessionIndex = new Map<string, number>();
+  const allowedSessions = sessions.slice(0, 12).flatMap((session, index) => {
+    if (!session || typeof session.id !== "string" || typeof session.title !== "string" || !session.title.trim() ||
         typeof session.started_at !== "string" || !Number.isFinite(Date.parse(session.started_at)) ||
         (session.finished_at !== null &&
           (typeof session.finished_at !== "string" || !Number.isFinite(Date.parse(session.finished_at))))) return [];
+    sessionIndex.set(session.id, index + 1);
     return [{
       title: session.title.trim().slice(0, 80),
       started_at: new Date(session.started_at).toISOString(),
       completed: session.finished_at !== null,
     }];
   });
-  const allowedIds = new Set(sessions.slice(0, 12).map(session => session.started_at + "|" + session.title));
   const safeSets = sets.slice(0, 80).flatMap(set => {
-    if (!set || typeof set.session_id !== "string" || typeof set.exercise_name !== "string" ||
+    if (!set || typeof set.session_id !== "string" || !sessionIndex.has(set.session_id) || typeof set.exercise_name !== "string" ||
         !set.exercise_name.trim() || !Number.isSafeInteger(set.set_number) ||
         set.set_number < 1 || set.set_number > 100 ||
         !Number.isSafeInteger(set.repetitions) || set.repetitions < 1 || set.repetitions > 100 ||
         typeof set.weight_kg !== "number" || !Number.isFinite(set.weight_kg) ||
         set.weight_kg < 0 || set.weight_kg > 10000) return [];
     return [{
-      session_id: set.session_id,
+      session_number: sessionIndex.get(set.session_id),
       exercise: set.exercise_name.trim().slice(0, 80),
       set_number: set.set_number,
       repetitions: set.repetitions,
