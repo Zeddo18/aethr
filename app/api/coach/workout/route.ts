@@ -61,6 +61,7 @@ export async function POST(request: Request) {
       .select("id,title,started_at,finished_at")
       .eq("user_id", user.id)
       .gte("started_at", start + "T00:00:00.000Z")
+      .lte("started_at", end + "T23:59:59.999Z")
       .order("started_at", { ascending: false })
       .limit(12);
     if (sessionError) return NextResponse.json({ error: "Your workout history could not be loaded. Try again or ask without history." }, { status: 503 });
