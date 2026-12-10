@@ -44,6 +44,8 @@ describe("Workout Coach request privacy and authorization", () => {
     expect(route).toContain("body.includeHistory === true");
     expect(route).toContain('.from("workout_sessions")');
     expect(route).toContain('.eq("user_id", user.id)');
+    expect(route).toContain('.gte("started_at", start + "T00:00:00.000Z")');
+    expect(route).toContain('.lte("started_at", end + "T23:59:59.999Z")');
     expect(route).toContain('.from("workout_sets")');
     expect(route).toContain('.eq("user_id", user.id)');
     expect(route).toContain(".limit(12)");
