@@ -5,7 +5,7 @@
  * performs a restore. It only hashes already-encrypted files outside the repo.
  */
 import { createHash } from "node:crypto";
-import { promises as fs } from "node:fs";
+import { constants as fsConstants, promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -37,6 +37,48 @@ async function safeDirectory(directory) {
   return resolved;
 }
 
+async function readStableRegularFile(filePath, description) {
+  let before;
+  try {
+    before = await fs.lstat(filePath);
+  } catch {
+    fail(description + " is missing or cannot be inspected.");
+  }
+  if (!before.isFile() || before.isSymbolicLink()) {
+    fail(description + " must be a regular, non-symlink file.");
+  }
+
+  // O_NOFOLLOW prevents a symlink swap between lstat and open on platforms
+  // that support it. Device/inode checks provide an additional identity check.
+  const flags = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
+  let handle;
+  try {
+    handle = await fs.open(filePath, flags);
+    const opened = await handle.stat();
+    if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino) {
+      fail(description + " changed while it was being opened.");
+    }
+    const bytes = await handle.readFile();
+    const after = await handle.stat();
+    const current = await fs.lstat(filePath);
+    if (!current.isFile() || current.isSymbolicLink() ||
+        current.dev !== opened.dev || current.ino !== opened.ino ||
+        after.dev !== opened.dev || after.ino !== opened.ino ||
+        after.size !== opened.size || after.mtimeMs !== opened.mtimeMs ||
+        after.ctimeMs !== opened.ctimeMs || bytes.length !== after.size ||
+        current.size !== after.size || current.mtimeMs !== after.mtimeMs ||
+        current.ctimeMs !== after.ctimeMs) {
+      fail(description + " changed while it was being read.");
+    }
+    return bytes;
+  } catch (error) {
+    if (error instanceof Error && /changed while|regular, non-symlink/.test(error.message)) throw error;
+    fail(description + " could not be read safely.");
+  } finally {
+    await handle?.close();
+  }
+}
+
 async function encryptedDumpFiles(directory) {
   const entries = await fs.readdir(directory, { withFileTypes: true });
   const files = [];
@@ -54,9 +96,7 @@ async function encryptedDumpFiles(directory) {
     if (found.has(match[1])) fail("More than one encrypted " + match[1] + " dump was found.");
     found.add(match[1]);
     const fullPath = path.join(directory, entry.name);
-    const stat = await fs.lstat(fullPath);
-    if (!stat.isFile() || stat.isSymbolicLink()) fail("Encrypted dump must be a regular, non-symlink file.");
-    const bytes = await fs.readFile(fullPath);
+    const bytes = await readStableRegularFile(fullPath, "Encrypted dump " + entry.name);
     if (bytes.length === 0) fail("Encrypted dump is empty: " + entry.name);
     files.push({
       name: entry.name,
@@ -103,9 +143,11 @@ export async function verifyBackupManifest(directory) {
   if (!manifestStat?.isFile() || manifestStat.isSymbolicLink()) fail("Backup manifest is missing or is not a regular file.");
   let manifest;
   try {
-    manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-  } catch {
-    fail("Backup manifest is not valid JSON.");
+    const manifestBytes = await readStableRegularFile(manifestPath, "Backup manifest");
+    manifest = JSON.parse(manifestBytes.toString("utf8"));
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Backup manifest changed")) throw error;
+    fail("Backup manifest is not valid JSON or could not be read safely.");
   }
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) ||
       Object.keys(manifest).sort().join("|") !== MANIFEST_KEYS.join("|") ||

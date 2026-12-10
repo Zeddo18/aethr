@@ -21,7 +21,7 @@ npm run backup:manifest -- create /absolute/path/to/encrypted-backup qdbcdgtdkal
 npm run backup:manifest -- verify /absolute/path/to/encrypted-backup
 ```
 
-The manifest records only the approved project ref, UTC creation time, CLI version, encrypted filenames, byte sizes and SHA-256 digests. It does not contain credentials or database rows. Creation will not overwrite an existing manifest. Verification detects missing, changed or truncated files. It also requires canonical UTC timestamps, a strict CLI-version shape, exact metadata keys, exactly shaped file records and valid lowercase SHA-256 values. Unexpected encrypted SQL dump filenames are rejected.
+The manifest records only the approved project ref, UTC creation time, CLI version, encrypted filenames, byte sizes and SHA-256 digests. It does not contain credentials or database rows. Creation will not overwrite an existing manifest. Verification detects missing, changed or truncated files. It opens files without following symbolic links where the platform supports `O_NOFOLLOW`, compares file identity before and after opening, and checks size and timestamps around the read to reject concurrent replacement or mutation. It also requires canonical UTC timestamps, a strict CLI-version shape, exact metadata keys, exactly shaped file records and valid lowercase SHA-256 values. Unexpected encrypted SQL dump filenames are rejected.
 
 Keep the directory private and encrypted at rest. A checksum confirms file integrity, not confidentiality, authenticity of the source database, SQL correctness, or restore success. Store the encryption passphrase separately. Do not commit backup files or manifests containing sensitive operational details to Git.
 

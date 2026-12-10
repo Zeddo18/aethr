@@ -271,7 +271,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - No provider account, billing setting, API key, database, deployment or production environment was changed.
 
 
-## Phase 33A — strict backup manifest verification and CLI integration tests (PR pending)
+## Phase 33A — strict backup manifest verification and CLI integration tests (merged PR #47)
 
 - Tightened the local manifest verifier to require the exact metadata key set, canonical UTC timestamps, a validated CLI-version shape and exact per-file metadata fields.
 - Rejects malformed SHA-256 values, unsafe file sizes, duplicate manifest file entries and unexpected encrypted SQL dump filenames.
@@ -279,3 +279,14 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added regression tests for extra metadata fields, malformed file records and non-canonical timestamps.
 - Updated the Phase 29B operator documentation to describe the stricter checks and the command-line verification coverage.
 - Synthetic encrypted fixtures only. No real database dump, Supabase connection, encryption operation, restore, staging mutation, production change or paid service was used.
+
+
+## Phase 33B — race-safe backup file verification (PR #49 open)
+
+- Opens encrypted dump files and the manifest as regular files without following symbolic links where the platform supports `O_NOFOLLOW`.
+- Compares file identity before and after opening and checks size and timestamps around reads to detect path replacement or concurrent mutation.
+- Adds regression tests rejecting symbolic-link dump files and symbolic-link manifests.
+- Updates the Phase 29B operator documentation with the protections and platform limitation.
+- CI is running on PR #49; do not merge until all required checks pass.
+- Synthetic encrypted fixtures only. No real backup contents, Supabase connection, database migration, restore, staging mutation, production change, credential, or paid service was used.
+- This hardens local integrity checking only; it does not prove that a backup can be decrypted or restored.
