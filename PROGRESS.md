@@ -279,3 +279,13 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added regression tests for extra metadata fields, malformed file records and non-canonical timestamps.
 - Updated the Phase 29B operator documentation to describe the stricter checks and the command-line verification coverage.
 - Synthetic encrypted fixtures only. No real database dump, Supabase connection, encryption operation, restore, staging mutation, production change or paid service was used.
+
+
+## Development agent system — initial implementation (PR pending)
+
+- Added repository-wide AGENTS.md safety, privacy, environment and merge rules.
+- Added six specialist profiles: orchestrator, engineer, security, QA, Supabase and AI integration.
+- Added four reusable skills: repository context, Supabase safe-change, verification gates and in-app fitness-agent safety.
+- Added regression tests that check agent/skill presence and essential safety boundaries.
+- Documented the distinction between repository coding-agent instructions and future in-app fitness agents. These profiles do not deploy background services or incur model/API usage by themselves.
+- No runtime app behavior, database schema, provider credentials, billing settings or user data changed.
