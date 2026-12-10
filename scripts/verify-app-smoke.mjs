@@ -95,7 +95,7 @@ async function main() {
 
   for (const path of [
     "/", "/dashboard", "/nutrition", "/nutrition/library", "/gym",
-    "/run", "/assistant", "/coach/nutrition", "/progress", "/recovery", "/profile", "/settings",
+    "/run", "/assistant", "/coach/nutrition", "/coach/workout", "/progress", "/recovery", "/profile", "/settings",
   ]) {
     const res = await request(path);
     check("Protected " + path + " redirects to login",
