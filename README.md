@@ -204,7 +204,7 @@ The Phase 36 quota migration has been applied to the dedicated AETHR staging pro
 
 The authenticated **Recovery → Recovery Coach** page (`/coach/recovery`) provides educational rest, sleep-routine and recovery guidance in English or Taglish. Users may optionally share up to 14 recent recovery journal summaries for one answer; this is off by default. Only derived sleep duration and selected wellness reflections are sent; notes and exact sleep timestamps are excluded. Chat history is not stored.
 
-Review and apply `supabase/phase37.sql` after Phase 36 to the dedicated AETHR staging project, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 37 documentation](docs/phase-37-recovery-coach.md).
+The Phase 37 quota migration has been applied to the dedicated AETHR staging project and verified. It adds a separate per-user quota of six replies per UTC hour. See [Phase 37 documentation](docs/phase-37-recovery-coach.md).
 
 
 ## Phase 37 — Recovery Coach
@@ -212,3 +212,10 @@ Review and apply `supabase/phase37.sql` after Phase 36 to the dedicated AETHR st
 The authenticated **Recovery → Recovery Coach** page (`/coach/recovery`) provides educational rest, sleep-routine and recovery guidance in English or Taglish. Users may optionally share up to 14 recent recovery journal summaries for one answer; this is off by default. Only derived sleep duration and selected wellness reflections are sent; notes and exact sleep timestamps are excluded. Chat history is not stored.
 
 Review and apply `supabase/phase37.sql` after Phase 36 to the dedicated AETHR staging project, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 37 documentation](docs/phase-37-recovery-coach.md).
+
+
+## Phase 38 — Progress Coach
+
+The authenticated **Progress → Progress Coach** page (`/coach/progress`) provides balanced habit reflection in English or Taglish. Users may optionally share four-week aggregate summaries of food-logging days, completed workouts and movement sessions/minutes/distance; raw diary and workout rows are aggregated on the server and are not sent to OpenAI. Sharing is off by default and chat history is not stored.
+
+Review and apply `supabase/phase38.sql` after Phase 37 to the dedicated AETHR staging project, after checking migration history. It adds a separate per-user quota of six replies per UTC hour. See [Phase 38 documentation](docs/phase-38-progress-coach.md).
