@@ -9,6 +9,7 @@ describe("AI spending and abuse-control release documentation", () => {
     const runbook = read("AI_SPENDING_CONTROLS.md");
     expect(runbook).toContain("12 requests per authenticated user per UTC hour");
     expect(runbook).toContain("4 requests per authenticated user per UTC hour");
+    expect(runbook).toContain("8 replies per authenticated user per UTC hour");
     expect(runbook).toContain("There is no global application-wide request ceiling or dollar-spend cap in AETHR.");
     expect(runbook).toContain("Request/token rate limits constrain throughput; they are not equivalent to a hard dollar-spend ceiling.");
   });
