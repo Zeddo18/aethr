@@ -274,7 +274,7 @@ The Recovery Coach requires `supabase/phase37.sql` after Phase 36. Before applyi
 Applied `phase37_recovery_coach_quota` on December 11, 2026 to the confirmed active AETHR staging project after checking migration history. A subsequent migration listing confirmed the migration is recorded. A read-only SQL check confirmed `authenticated` can execute `public.consume_ai_quota(text)`, while `anon` and `PUBLIC` cannot. Supabase Security Advisor still flags the intentionally exposed SECURITY DEFINER RPC for review; it derives identity from `auth.uid()` and uses an empty search path. CI applies Phases 15, 34, 35, 36 and 37 to a disposable PostgreSQL database. Do not apply this migration to production.
 
 
-## Phase 38 — Progress Coach staging migration (pending)
+## Phase 38 — Progress Coach staging migration (applied December 11, 2026)
 
 The Progress Coach requires `supabase/phase38.sql` after Phase 37. Before applying:
 
@@ -284,7 +284,7 @@ The Progress Coach requires `supabase/phase38.sql` after Phase 37. Before applyi
 4. Apply Phase 38 to staging only after reviewing and merging this PR.
 5. Verify migration history and quota function grants, then run protected staging checks and disposable two-account quota verification where available.
 
-CI applies Phases 15, 34–38 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production.
+Applied `phase38_progress_coach_quota` on December 11, 2026 to the confirmed active AETHR staging project after checking migration history. A subsequent migration listing confirmed the migration is recorded. A read-only SQL check confirmed `authenticated` can execute `public.consume_ai_quota(text)`, while `anon` and `PUBLIC` cannot. Supabase Security Advisor still flags the intentionally exposed SECURITY DEFINER RPC for review; it derives identity from `auth.uid()` and uses an empty search path. CI applies Phases 15, 34–38 to a disposable PostgreSQL database. Do not apply this migration to production.
 
 
 ## Phase 38 — Progress Coach staging migration (pending)

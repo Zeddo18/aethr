@@ -346,7 +346,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - PR #55 merged to main as `7cf6079ff1347f3bd693e00420400d440fe83df4`. Applied migration `phase37_recovery_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
 
 
-## Phase 38 — in-app Progress Coach (PR pending)
+## Phase 38 — in-app Progress Coach (merged PR #57; staging quota migration applied)
 
 - Added an authenticated single-turn Progress Coach at `/coach/progress`, linked from the Progress dashboard.
 - Supports balanced habit reflection across food logging, completed workouts and movement.
@@ -354,7 +354,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Raw meal, workout and activity rows are aggregated on the server; the model receives only weekly counts and totals. No food names, calories, exercise names, sets, GPS, notes, profile or account data are sent.
 - Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
 - Added Phase 38 SQL, CI two-user quota coverage, aggregate minimization tests, smoke checks and a privacy-notice update.
-- No live Phase 38 staging migration applied, no provider key or billing setting changed, and no user data accessed.
+- PR #57 merged to main as `4bfc128638d5468378c60490bf3a427b8d82b861`. Applied migration `phase38_progress_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
 
 
 ## Phase 38 — in-app Progress Coach (PR pending)
