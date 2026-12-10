@@ -246,4 +246,17 @@ describe("Phase 29B encrypted backup manifest", () => {
     expect(verify.stdout).toContain("signature verified");
   });
 
+  it("rejects private signing keys readable by group or other users", async () => {
+    const backup = await backupDirectory();
+    const keys = await signingKeys();
+    const insecurePath = path.join(keys.directory, "insecure-private.pem");
+    const { privateKey } = generateKeyPairSync("ed25519");
+    await writeFile(insecurePath, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o644 });
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    await expect(signBackupManifest({ directory: backup, privateKeyPath: insecurePath }))
+      .rejects.toThrow(/permissions must be restricted/);
+  });
+
 });
