@@ -313,7 +313,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - PR #52 merged to main as `ad378f968cd9f46b49d8dceaf5d9c1b64e115f2d`. Applied migration `phase35_workout_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
 
 
-## Phase 36 — in-app Run Coach (PR pending)
+## Phase 36 — in-app Run Coach (merged PR #53; staging quota migration applied)
 
 - Added an authenticated single-turn Run Coach at `/coach/run`, linked from the Run & Walk tracker.
 - Supports educational running, walking, pacing, warm-up and recovery questions in English or Taglish.
@@ -321,4 +321,4 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Only activity type, source, date, duration, distance and derived pace are sent; GPS coordinates, route points, notes, profile and account data are excluded.
 - Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
 - Added Phase 36 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
-- No live Phase 36 staging migration applied, no provider key or billing setting changed, and no user data accessed.
+- PR #53 merged to main as `26bd2bfa49f2741de9bb9b0486d5b1d2e1a6f824`. Applied migration `phase36_run_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
