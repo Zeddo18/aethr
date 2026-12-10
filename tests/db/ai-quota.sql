@@ -47,11 +47,15 @@ begin
   if public.consume_ai_quota('workout_coach') then
     raise exception 'User without JWT consumed workout coach quota';
   end if;
-  if public.consume_ai_quota('run_coach') or public.consume_ai_quota('recovery_coach') then
+  if public.consume_ai_quota('run_coach') or public.consume_ai_quota('recovery_coach') or
+     public.consume_ai_quota('progress_coach') then
     raise exception 'User without JWT consumed run coach quota';
   end if;
   if public.consume_ai_quota('recovery_coach') then
     raise exception 'User without JWT consumed recovery coach quota';
+  end if;
+  if public.consume_ai_quota('progress_coach') then
+    raise exception 'User without JWT consumed progress coach quota';
   end if;
 end $$;
 rollback;
@@ -118,6 +122,15 @@ begin
     raise exception 'User A exceeded 6 Recovery Coach replies';
   end if;
 
+  for i in 1..6 loop
+    if not public.consume_ai_quota('progress_coach') then
+      raise exception 'User A progress coach request % unexpectedly denied', i;
+    end if;
+  end loop;
+  if public.consume_ai_quota('progress_coach') then
+    raise exception 'User A exceeded 6 Progress Coach replies';
+  end if;
+
   begin
     perform count(*) from aethr_private.ai_request_quota;
     raise exception 'Authenticated role queried internal counters directly';
@@ -147,6 +160,9 @@ begin
   end if;
   if not public.consume_ai_quota('recovery_coach') then
     raise exception 'User B was incorrectly blocked by user A recovery coach limit';
+  end if;
+  if not public.consume_ai_quota('progress_coach') then
+    raise exception 'User B was incorrectly blocked by user A progress coach limit';
   end if;
 end $$;
 
