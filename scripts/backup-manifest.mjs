@@ -106,6 +106,7 @@ async function safeKeyFile(filePath) {
   const resolved = await fs.realpath(requestedPath);
   const stat = await fs.lstat(resolved);
   if (!stat.isFile() || stat.isSymbolicLink()) fail("Signing key must be a regular, non-symlink file.");
+  if (process.platform !== "win32" && (stat.mode & 0o077) !== 0) fail("Private signing key permissions must be restricted to the owner.");
   const repo = await fs.realpath(repositoryRoot);
   const relative = path.relative(repo, resolved);
   if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
