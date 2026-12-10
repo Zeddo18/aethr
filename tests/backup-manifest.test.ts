@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -129,6 +129,33 @@ describe("Phase 29B encrypted backup manifest", () => {
     await expect(createBackupManifest({
       directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
     })).rejects.toThrow(/Unexpected encrypted SQL dump filename/);
+  });
+
+
+  it("rejects an encrypted dump replaced by a symbolic link", async () => {
+    const directory = await backupDirectory();
+    await createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    const dumpPath = path.join(directory, "data.sql.age");
+    await rm(dumpPath);
+    const target = path.join(directory, "outside-backup-target");
+    await writeFile(target, "replacement bytes");
+    await symlink(target, dumpPath);
+    await expect(verifyBackupManifest(directory)).rejects.toThrow(/regular files|regular, non-symlink/);
+  });
+
+  it("rejects a symbolic-link manifest", async () => {
+    const directory = await backupDirectory();
+    await createBackupManifest({
+      directory, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    const manifestPath = path.join(directory, "aethr-backup-manifest.json");
+    await rm(manifestPath);
+    const target = path.join(directory, "outside-manifest-target.json");
+    await writeFile(target, "{}");
+    await symlink(target, manifestPath);
+    await expect(verifyBackupManifest(directory)).rejects.toThrow(/missing or is not a regular file/);
   });
 
   it("exercises the actual create and verify CLI commands", async () => {
