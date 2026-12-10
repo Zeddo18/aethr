@@ -207,3 +207,17 @@ These changes do not establish a global provider rate limit, global dollar budge
 - [ ] Complete an isolated restore drill after a separate disposable target and any associated cost are explicitly approved.
 
 Phase 33A is local-tooling hardening only. It does not establish a backup schedule, recovery point, recovery time, or successful restore.
+
+
+## Phase 34 — in-app Nutrition Coach
+
+- [x] Add an authenticated single-turn educational Nutrition Coach page and API.
+- [x] Keep food diary sharing off by default and require per-request opt-in.
+- [x] Minimize diary context to the user's own last seven days, 40 rows maximum, without IDs or notes.
+- [x] Add a separate fail-closed per-user coach quota (8/hour) and preserve existing AI quotas.
+- [x] Add CI migration coverage, API-order tests, context minimization tests and operator documentation.
+- [ ] Apply Phase 34 to the approved staging project after checking migration history.
+- [ ] Verify the live staging coach flow with a disposable account, including both diary opt-in and opt-out.
+- [ ] Independently verify OpenAI project usage alerts and budget behavior.
+
+This PR does not store coach conversations, apply a live database migration, configure provider billing, or certify production readiness.
