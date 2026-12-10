@@ -272,7 +272,21 @@ This PR does not store coach conversations, apply a live database migration, con
 - [x] Minimize history to the user's own last 14 days, up to 14 summaries, without notes or exact sleep timestamps.
 - [x] Add a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
 - [x] Add CI migration coverage, privacy/data-minimization tests and operator documentation.
-- [ ] Apply Phase 37 to the approved staging project after checking migration history.
+- [x] Apply Phase 37 to the approved staging project after checking migration history; verify migration record and quota function grants.
+- [ ] Verify the live staging flow with a disposable account, including history opt-in and opt-out.
+- [ ] Independently verify provider-side usage alerts and budget behavior.
+
+This PR does not store coach conversations, apply a live database migration, configure provider billing or certify production readiness.
+
+
+## Phase 38 — in-app Progress Coach
+
+- [x] Add an authenticated single-turn Progress Coach page and API.
+- [x] Keep four-week progress sharing off by default and require per-request opt-in.
+- [x] Aggregate raw user records on the server; send only weekly counts and totals.
+- [x] Add a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
+- [x] Add CI migration coverage, aggregation/privacy tests and operator documentation.
+- [ ] Apply Phase 38 to the approved staging project after checking migration history.
 - [ ] Verify the live staging flow with a disposable account, including history opt-in and opt-out.
 - [ ] Independently verify provider-side usage alerts and budget behavior.
 
