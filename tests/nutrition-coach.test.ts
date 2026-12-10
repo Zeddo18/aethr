@@ -97,3 +97,15 @@ describe("Nutrition Coach context minimization", () => {
     expect(validateNutritionCoachAnswer("")).toBeNull();
   });
 });
+
+
+describe("Nutrition Coach UI consent defaults", () => {
+  it("keeps diary sharing off by default and makes the choice per request", () => {
+    const ui = read("components/nutrition-coach.tsx");
+    expect(ui).toContain("useState(false)");
+    expect(ui).toContain("checked={includeDiary}");
+    expect(ui).toContain("includeDiary })");
+    expect(ui).toContain("This choice resets when the page reloads.");
+    expect(ui).toContain("Your chat is not saved as conversation history.");
+  });
+});
