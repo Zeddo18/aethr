@@ -235,7 +235,7 @@ The Nutrition Coach requires `supabase/phase34.sql` after the already-applied Ph
 The CI disposable PostgreSQL test applies Phase 15 then Phase 34 and validates the quota behavior. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production as part of this PR.
 
 
-## Phase 35 — Workout Coach staging migration (pending)
+## Phase 35 — Workout Coach staging migration (applied December 11, 2026)
 
 The Workout Coach requires `supabase/phase35.sql` after Phase 34. Before applying:
 
@@ -245,4 +245,17 @@ The Workout Coach requires `supabase/phase35.sql` after Phase 34. Before applyin
 4. Apply Phase 35 to staging only after reviewing this PR and confirming the target.
 5. Run the protected staging read-only checks and disposable two-account quota verification where available.
 
-CI applies Phases 15, 34 and 35 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production as part of this PR.
+Applied `phase35_workout_coach_quota` on December 11, 2026 to the confirmed active AETHR staging project after checking migration history. A subsequent migration listing confirmed the migration is recorded. A read-only SQL check confirmed `authenticated` can execute `public.consume_ai_quota(text)`, while `anon` and `PUBLIC` cannot. Supabase Security Advisor still flags the intentionally exposed SECURITY DEFINER RPC for review; it derives identity from `auth.uid()` and uses an empty search path. CI applies Phases 15, 34 and 35 to a disposable PostgreSQL database. Do not apply this migration to production.
+
+
+## Phase 36 — Run Coach staging migration (pending)
+
+The Run Coach requires `supabase/phase36.sql` after Phase 35. Before applying:
+
+1. Confirm the target is the dedicated AETHR staging project `qdbcdgtdkalashttdagt`.
+2. Inspect migration history; do not replay Phase 34 or 35.
+3. Review the quota migration. It preserves parse 12/hour, transcription 4/hour, Nutrition Coach 8/hour, Workout Coach 6/hour and adds Run Coach 6/hour per authenticated user.
+4. Apply Phase 36 to staging only after reviewing and merging this PR.
+5. Verify migration history and quota function grants, then run the protected staging read-only checks and disposable two-account quota verification where available.
+
+CI applies Phases 15, 34, 35 and 36 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production.
