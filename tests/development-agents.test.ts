@@ -8,7 +8,7 @@ describe("AETHR development agent system", () => {
   it("defines repository-wide safety and delivery rules", () => {
     const rules = read("AGENTS.md");
     expect(rules).toContain("Never use real health, fitness, GPS or account data in tests.");
-    expect(rules).toContain("Never merge until all required CI checks pass");
+    expect(rules).toContain("Do not merge until all required CI checks pass");
     expect(rules).toContain("Never restore over active staging or production.");
   });
 
