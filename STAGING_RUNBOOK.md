@@ -285,3 +285,16 @@ The Progress Coach requires `supabase/phase38.sql` after Phase 37. Before applyi
 5. Verify migration history and quota function grants, then run protected staging checks and disposable two-account quota verification where available.
 
 CI applies Phases 15, 34–38 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production.
+
+
+## Phase 38 — Progress Coach staging migration (pending)
+
+The Progress Coach requires `supabase/phase38.sql` after Phase 37. Before applying:
+
+1. Confirm the target is the dedicated AETHR staging project `qdbcdgtdkalashttdagt`.
+2. Inspect migration history; do not replay Phases 34–37.
+3. Review the quota migration. It preserves parse 12/hour, transcription 4/hour, Nutrition Coach 8/hour, Workout Coach 6/hour, Run Coach 6/hour and Recovery Coach 6/hour, and adds Progress Coach 6/hour per authenticated user.
+4. Apply Phase 38 to staging only after reviewing and merging this PR.
+5. Verify migration history and quota function grants, then run protected staging checks and disposable two-account quota verification where available.
+
+CI applies Phases 15, 34–38 to a disposable PostgreSQL database. **CI success is not evidence that the live staging migration has been applied.** Do not apply this migration to production.
