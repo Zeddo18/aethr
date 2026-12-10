@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Activity, Apple, CalendarDays, Dumbbell, Footprints } from "lucide-react";
+import { Activity, Apple, CalendarDays, Dumbbell, Footprints, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { progressDates, summarizeProgress, type MealRow, type MovementRow, type WorkoutRow } from "@/lib/progress";
 import { todayStr } from "@/lib/dates";
@@ -81,6 +81,15 @@ export default async function ProgressPage() {
       <h1 className="mt-2 font-display text-3xl font-semibold">Progress</h1>
       <p className="mt-2 text-sm text-muted">A snapshot of the last 28 days, {dateLabel(startDate)} – {dateLabel(dates[27])}. Tracking is optional; rest days are part of your routine.</p>
     </header>
+    <Link href="/coach/progress" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-accent">
+      <Sparkles size={21} className="text-accent" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">Progress Coach</span>
+        <span className="mt-1 block text-sm text-muted">Reflect on your habits and choose a realistic next step.</span>
+      </span>
+      <span className="text-sm text-accent">Open</span>
+    </Link>
+
     {(!mealAvailable || !gymAvailable || !activityAvailable) && <div role="status" className="rounded-xl border border-line bg-surface p-4 text-sm">
       <p className="font-medium">Some categories are unavailable</p>
       <p className="mt-1 text-muted">
