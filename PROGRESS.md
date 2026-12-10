@@ -333,3 +333,14 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
 - Added Phase 37 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
 - No live Phase 37 staging migration applied, no provider key or billing setting changed, and no user data accessed.
+
+
+## Phase 37 — in-app Recovery Coach (PR pending)
+
+- Added an authenticated single-turn Recovery Coach at `/coach/recovery`, linked from the Recovery journal.
+- Supports educational rest routines, sleep consistency, relaxation and activity/recovery balance in English or Taglish.
+- Recovery history is off by default. Per request, users may opt in to share up to 14 recent wellness summaries.
+- Only date, derived sleep duration, energy, rest feeling and activity feeling are sent. Notes and exact sleep timestamps are excluded.
+- Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
+- Added Phase 37 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
+- No live Phase 37 staging migration applied, no provider key or billing setting changed, and no user data accessed.
