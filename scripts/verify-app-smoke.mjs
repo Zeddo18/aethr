@@ -135,8 +135,7 @@ async function main() {
     { path: "/api/coach/workout", method: "POST" },
     { path: "/api/coach/run", method: "POST" },
     { path: "/api/coach/recovery", method: "POST" },
-    { path: "/api/coach/recovery", method: "POST" },
-    { path: "/api/nutrition/log-saved", method: "POST" },
+        { path: "/api/nutrition/log-saved", method: "POST" },
     { path: "/api/account/export", method: "POST" },
     { path: "/api/account/delete", method: "POST" },
   ];
