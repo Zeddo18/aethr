@@ -99,14 +99,14 @@ export async function createBackupManifest({ directory, projectRef, supabaseCliV
 
 export const SIGNATURE_NAME = MANIFEST_NAME + ".sig";
 
-async function safeKeyFile(filePath) {
+async function safeKeyFile(filePath, requirePrivatePermissions = false) {
   const requestedPath = path.resolve(filePath);
   const requestedStat = await fs.lstat(requestedPath);
   if (requestedStat.isSymbolicLink()) fail("Signing key must not be a symlink.");
   const resolved = await fs.realpath(requestedPath);
   const stat = await fs.lstat(resolved);
   if (!stat.isFile() || stat.isSymbolicLink()) fail("Signing key must be a regular, non-symlink file.");
-  if (process.platform !== "win32" && (stat.mode & 0o077) !== 0) fail("Private signing key permissions must be restricted to the owner.");
+  if (requirePrivatePermissions && process.platform !== "win32" && (stat.mode & 0o077) !== 0) fail("Private signing key permissions must be restricted to the owner.");
   const repo = await fs.realpath(repositoryRoot);
   const relative = path.relative(repo, resolved);
   if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
@@ -146,7 +146,7 @@ export async function generateBackupSigningKeyPair({ privateKeyPath, publicKeyPa
 
 export async function signBackupManifest({ directory, privateKeyPath }) {
   const root = await safeDirectory(directory);
-  const keyPath = await safeKeyFile(privateKeyPath);
+  const keyPath = await safeKeyFile(privateKeyPath, true);
   await verifyBackupManifest(root);
   const manifestPath = path.join(root, MANIFEST_NAME);
   const manifestStat = await fs.lstat(manifestPath).catch(() => null);
