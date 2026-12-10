@@ -172,7 +172,8 @@ do $$
 begin
   if public.consume_ai_quota('parse') or public.consume_ai_quota('transcribe') or
      public.consume_ai_quota('coach') or public.consume_ai_quota('workout_coach') or
-     public.consume_ai_quota('run_coach') or public.consume_ai_quota('recovery_coach') then
+     public.consume_ai_quota('run_coach') or public.consume_ai_quota('recovery_coach') or
+     public.consume_ai_quota('progress_coach') then
     raise exception 'User A unexpectedly regained exhausted quota';
   end if;
 end $$;
