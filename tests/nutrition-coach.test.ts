@@ -16,6 +16,8 @@ describe("Phase 34 Nutrition Coach quota migration", () => {
     expect(sql).toContain("auth.uid()");
     expect(sql).toContain("revoke all on function public.consume_ai_quota(text) from public, anon, authenticated");
     expect(sql).toContain("grant execute on function public.consume_ai_quota(text) to authenticated");
+    const workflow = read(".github/workflows/verify.yml");
+    expect(workflow).toContain("supabase/phase15.sql supabase/phase34.sql supabase/phase16.sql");
   });
 });
 
@@ -44,6 +46,8 @@ describe("Nutrition Coach request privacy and validation", () => {
     expect(route).toContain('.gte("eaten_on", start)');
     expect(route).toContain('.lte("eaten_on", end)');
     expect(route).not.toContain('.select("*")');
+    expect(route).toContain(".limit(40)");
+    expect(route).toContain("shiftDate(end, -6)");
   });
 
   it("does not store conversation history or add a persistence table", () => {
@@ -57,6 +61,8 @@ describe("Nutrition Coach request privacy and validation", () => {
   it("uses approved model, structured bounded output and provider timeout", () => {
     const route = read("app/api/coach/nutrition/route.ts");
     expect(route).toContain("getAllowedMealAnalysisModel");
+    expect(route).toContain("Do not prescribe weight loss, muscle gain, fasting, restrictive calorie targets, supplements or medication.");
+    expect(route).toContain("Never create calorie targets for minors.");
     expect(route).toContain("max_tokens: 420");
     expect(route).toContain("AbortSignal.timeout(25000)");
     expect(route).toContain("response_format: { type: \"json_schema\"");
