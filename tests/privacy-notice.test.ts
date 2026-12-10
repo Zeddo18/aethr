@@ -28,6 +28,7 @@ describe("Phase 28A privacy notice", () => {
     expect(read("app/api/coach/workout/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
     expect(read("app/api/coach/run/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
     expect(read("app/api/coach/recovery/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
+    expect(read("app/api/coach/recovery/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
     expect(read("app/api/coach/workout/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
     expect(notice).toContain("Workout Coach");
     expect(read("app/api/ai/parse/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
