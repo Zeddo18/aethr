@@ -222,7 +222,7 @@ No production resources were accessed. No credentials or secret values were expo
 
 
 
-## Phase 34 — Nutrition Coach staging migration (pending)
+## Phase 34 — Nutrition Coach staging migration (applied December 11, 2026)
 
 The Nutrition Coach requires `supabase/phase34.sql` after the already-applied Phase 15 quota schema. Before applying:
 
