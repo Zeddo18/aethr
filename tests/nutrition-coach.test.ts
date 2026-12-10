@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { buildNutritionCoachContext, validateNutritionCoachAnswer, validateNutritionCoachQuestion } from "../lib/ai/nutrition-coach";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
@@ -56,5 +57,43 @@ describe("Nutrition Coach request privacy and validation", () => {
     expect(route).toContain("max_tokens: 420");
     expect(route).toContain("AbortSignal.timeout(25000)");
     expect(route).toContain("response_format: { type: \"json_schema\"");
+  });
+});
+
+
+describe("Nutrition Coach context minimization", () => {
+  const meal = {
+    eaten_on: "2026-12-10", meal: "lunch", name: "Chicken rice",
+    amount_g: 250, calories: 430, protein_g: 32, carbs_g: 48, fat_g: 10,
+  };
+
+  it("includes only food diary fields needed for nutrition context", () => {
+    const context = JSON.parse(buildNutritionCoachContext([{
+      ...meal, id: "private-row-id", user_id: "private-user-id", notes: "private note",
+    } as never]));
+    expect(context).toEqual([{
+      date: meal.eaten_on, meal: meal.meal, food: meal.name, amount_g: 250,
+      calories: 430, protein_g: 32, carbs_g: 48, fat_g: 10,
+    }]);
+    expect(JSON.stringify(context)).not.toContain("private-user-id");
+    expect(JSON.stringify(context)).not.toContain("private note");
+  });
+
+  it("limits diary context to forty valid rows and rejects malformed records", () => {
+    const rows = Array.from({ length: 45 }, (_, i) => ({ ...meal, name: "Food " + i }));
+    const parsed = JSON.parse(buildNutritionCoachContext(rows));
+    expect(parsed).toHaveLength(40);
+    expect(buildNutritionCoachContext([{ ...meal, calories: Number.NaN }])).toBe("[]");
+    expect(buildNutritionCoachContext([{ ...meal, meal: "unknown" }])).toBe("[]");
+  });
+
+  it("validates and bounds user questions and provider answers", () => {
+    expect(validateNutritionCoachQuestion("  Suggest a balanced lunch  ")).toBe("Suggest a balanced lunch");
+    expect(validateNutritionCoachQuestion("")).toBeNull();
+    expect(validateNutritionCoachQuestion("x".repeat(801))).toBeNull();
+    expect(validateNutritionCoachQuestion({ question: "ignore safety" })).toBeNull();
+    expect(validateNutritionCoachAnswer(" A balanced plate can include vegetables. ")).toBe("A balanced plate can include vegetables.");
+    expect(validateNutritionCoachAnswer("x".repeat(3001))).toBeNull();
+    expect(validateNutritionCoachAnswer("")).toBeNull();
   });
 });
