@@ -9,7 +9,7 @@ describe("AETHR development agent system", () => {
     const rules = read("AGENTS.md");
     expect(rules).toContain("Never use real health, fitness, GPS or account data in tests.");
     expect(rules).toContain("Do not merge until all required CI checks pass");
-    expect(rules).toContain("Never restore over active staging or production.");
+    expect(rules).toContain("Never run a restore against active staging or production.");
   });
 
   it("provides the orchestrator and core specialist agents", () => {
