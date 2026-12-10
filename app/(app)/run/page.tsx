@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Footprints, Activity } from "lucide-react";
+import Link from "next/link";
+import { Footprints, Activity, Sparkles } from "lucide-react";
 import { ActivityLogger, DeleteActivity } from "@/components/activity-logger";
 import { paceMinutesPerKm } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
@@ -47,6 +48,14 @@ export default async function ActivityPage() {
         <p className="text-xs text-muted">Recorded activity time</p>
       </div>
     </div>
+    <Link href="/coach/run" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-accent">
+      <Sparkles size={21} className="text-accent" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">Run Coach</span>
+        <span className="mt-1 block text-sm text-muted">Ask about pacing, easy running, walking and recovery.</span>
+      </span>
+      <span className="text-sm text-accent">Open</span>
+    </Link>
     <ActivityLogger/>
     <section className="space-y-3">
       <h2 className="font-display text-xl font-semibold">Activity history</h2>

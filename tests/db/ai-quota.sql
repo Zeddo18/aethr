@@ -47,6 +47,9 @@ begin
   if public.consume_ai_quota('workout_coach') then
     raise exception 'User without JWT consumed workout coach quota';
   end if;
+  if public.consume_ai_quota('run_coach') then
+    raise exception 'User without JWT consumed run coach quota';
+  end if;
 end $$;
 rollback;
 
@@ -94,6 +97,15 @@ begin
     raise exception 'User A exceeded 6 Workout Coach replies';
   end if;
 
+  for i in 1..6 loop
+    if not public.consume_ai_quota('run_coach') then
+      raise exception 'User A run coach request % unexpectedly denied', i;
+    end if;
+  end loop;
+  if public.consume_ai_quota('run_coach') then
+    raise exception 'User A exceeded 6 Run Coach replies';
+  end if;
+
   begin
     perform count(*) from aethr_private.ai_request_quota;
     raise exception 'Authenticated role queried internal counters directly';
@@ -118,6 +130,9 @@ begin
   if not public.consume_ai_quota('workout_coach') then
     raise exception 'User B was incorrectly blocked by user A workout coach limit';
   end if;
+  if not public.consume_ai_quota('run_coach') then
+    raise exception 'User B was incorrectly blocked by user A run coach limit';
+  end if;
 end $$;
 
 -- Return to A: B's requests cannot replenish A's already exhausted allowance.
@@ -125,7 +140,8 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $$
 begin
   if public.consume_ai_quota('parse') or public.consume_ai_quota('transcribe') or
-     public.consume_ai_quota('coach') or public.consume_ai_quota('workout_coach') then
+     public.consume_ai_quota('coach') or public.consume_ai_quota('workout_coach') or
+     public.consume_ai_quota('run_coach') then
     raise exception 'User A unexpectedly regained exhausted quota';
   end if;
 end $$;

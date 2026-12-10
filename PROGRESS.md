@@ -302,7 +302,7 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - PR #51 merged to main as `3016e69a927b4cc6526481d1ca2118c5448529b7`. Applied migration `phase34_nutrition_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified the migration is recorded and the quota RPC grants execution only to `authenticated` (not `anon` or `PUBLIC`).
 
 
-## Phase 35 — in-app Workout Coach (PR pending)
+## Phase 35 — in-app Workout Coach (merged PR #52; staging quota migration applied)
 
 - Added an authenticated single-turn Workout Coach at `/coach/workout`, linked from the Gym tracker.
 - Supports educational strength-training, exercise and recovery questions in English or Taglish.
@@ -310,4 +310,15 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - History queries are filtered by the authenticated user's `user_id`. Session IDs are replaced by ordinal references; notes, GPS, profile and account data are not sent.
 - Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour; existing AI quotas remain unchanged.
 - Added Phase 35 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
-- No live Phase 35 staging migration applied, no provider key or billing setting changed, and no user data accessed.
+- PR #52 merged to main as `ad378f968cd9f46b49d8dceaf5d9c1b64e115f2d`. Applied migration `phase35_workout_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
+
+
+## Phase 36 — in-app Run Coach (PR pending)
+
+- Added an authenticated single-turn Run Coach at `/coach/run`, linked from the Run & Walk tracker.
+- Supports educational running, walking, pacing, warm-up and recovery questions in English or Taglish.
+- Activity history is off by default. Per request, users may opt in to share up to 20 activity summaries from the last 14 days.
+- Only activity type, source, date, duration, distance and derived pace are sent; GPS coordinates, route points, notes, profile and account data are excluded.
+- Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
+- Added Phase 36 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
+- No live Phase 36 staging migration applied, no provider key or billing setting changed, and no user data accessed.

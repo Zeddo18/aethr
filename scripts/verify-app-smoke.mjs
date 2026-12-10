@@ -95,7 +95,7 @@ async function main() {
 
   for (const path of [
     "/", "/dashboard", "/nutrition", "/nutrition/library", "/gym",
-    "/run", "/assistant", "/coach/nutrition", "/coach/workout", "/progress", "/recovery", "/profile", "/settings",
+    "/run", "/assistant", "/coach/nutrition", "/coach/workout", "/coach/run", "/progress", "/recovery", "/profile", "/settings",
   ]) {
     const res = await request(path);
     check("Protected " + path + " redirects to login",
@@ -133,6 +133,7 @@ async function main() {
     { path: "/api/ai/confirm", method: "POST" },
     { path: "/api/coach/nutrition", method: "POST" },
     { path: "/api/coach/workout", method: "POST" },
+    { path: "/api/coach/run", method: "POST" },
     { path: "/api/nutrition/log-saved", method: "POST" },
     { path: "/api/account/export", method: "POST" },
     { path: "/api/account/delete", method: "POST" },
