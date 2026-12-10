@@ -41,7 +41,7 @@ begin
   if public.consume_ai_quota('invalid') then
     raise exception 'Invalid request kind consumed quota';
   end if;
-  if public.consume_ai_quota('coach') or public.consume_ai_quota('workout_coach') then
+  if public.consume_ai_quota('coach') then
     raise exception 'User without JWT consumed coach quota';
   end if;
   if public.consume_ai_quota('workout_coach') then
@@ -124,7 +124,8 @@ end $$;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $$
 begin
-  if public.consume_ai_quota('parse') or public.consume_ai_quota('transcribe') or public.consume_ai_quota('coach') then
+  if public.consume_ai_quota('parse') or public.consume_ai_quota('transcribe') or
+     public.consume_ai_quota('coach') or public.consume_ai_quota('workout_coach') then
     raise exception 'User A unexpectedly regained exhausted quota';
   end if;
 end $$;
