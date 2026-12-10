@@ -207,3 +207,18 @@ These changes do not establish a global provider rate limit, global dollar budge
 - [ ] Complete an isolated restore drill after a separate disposable target and any associated cost are explicitly approved.
 
 Phase 33A is local-tooling hardening only. It does not establish a backup schedule, recovery point, recovery time, or successful restore.
+
+
+## Phase 33 — operational reliability and recovery evidence
+
+- [x] Harden backup manifest schema and CLI verification, including tamper exit behavior (PR #47 merged).
+- [x] Add optional Ed25519 detached manifest signatures, with external key storage and private-key permission checks (PR pending).
+- [x] Add a secret-free staging/production operational configuration inventory template (PR pending).
+- [x] Add a separately approved isolated restore-drill evidence template (PR pending).
+- [ ] Create an actual encrypted staging database backup in a trusted Docker-capable environment.
+- [ ] Verify the backup manifest and Ed25519 signature using a public key trusted through a separate channel.
+- [ ] Complete an isolated restore drill into a separately approved disposable target; do not overwrite active staging or production.
+- [ ] Record actual recovery time and recovery point, then obtain owner approval for RTO and RPO.
+- [ ] Verify provider-side OpenAI budgets/alerts and the live staging quota migration independently of CI.
+
+Documentation and templates are not evidence that external settings, backups, signatures or restores exist. No provider account, database, deployment or production setting was changed by this phase.
