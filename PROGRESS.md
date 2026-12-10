@@ -324,6 +324,17 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - PR #53 merged to main as `26bd2bfa49f2741de9bb9b0486d5b1d2e1a6f824`. Applied migration `phase36_run_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
 
 
+## Phase 37 — in-app Recovery Coach (merged PR #55; staging quota migration applied)
+
+- Added an authenticated single-turn Recovery Coach at `/coach/recovery`, linked from the Recovery journal.
+- Supports educational rest routines, sleep consistency, relaxation and activity/recovery balance in English or Taglish.
+- Recovery history is off by default. Per request, users may opt in to share up to 14 recent wellness summaries.
+- Only date, derived sleep duration, energy, rest feeling and activity feeling are sent. Notes and exact sleep timestamps are excluded.
+- Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
+- Added Phase 37 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
+- PR #55 merged to main as `7cf6079ff1347f3bd693e00420400d440fe83df4`. Applied migration `phase37_recovery_coach_quota` to the confirmed active non-production staging project `qdbcdgtdkalashttdagt`; verified migration history and confirmed only the `authenticated` role can execute the quota RPC. No provider key or billing setting changed, and no user data was accessed.
+
+
 ## Phase 37 — in-app Recovery Coach (PR pending)
 
 - Added an authenticated single-turn Recovery Coach at `/coach/recovery`, linked from the Recovery journal.
@@ -335,12 +346,12 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - No live Phase 37 staging migration applied, no provider key or billing setting changed, and no user data accessed.
 
 
-## Phase 37 — in-app Recovery Coach (PR pending)
+## Phase 38 — in-app Progress Coach (PR pending)
 
-- Added an authenticated single-turn Recovery Coach at `/coach/recovery`, linked from the Recovery journal.
-- Supports educational rest routines, sleep consistency, relaxation and activity/recovery balance in English or Taglish.
-- Recovery history is off by default. Per request, users may opt in to share up to 14 recent wellness summaries.
-- Only date, derived sleep duration, energy, rest feeling and activity feeling are sent. Notes and exact sleep timestamps are excluded.
+- Added an authenticated single-turn Progress Coach at `/coach/progress`, linked from the Progress dashboard.
+- Supports balanced habit reflection across food logging, completed workouts and movement.
+- Progress sharing is off by default. Per request, users may opt in to share four-week aggregate summaries.
+- Raw meal, workout and activity rows are aggregated on the server; the model receives only weekly counts and totals. No food names, calories, exercise names, sets, GPS, notes, profile or account data are sent.
 - Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour.
-- Added Phase 37 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
-- No live Phase 37 staging migration applied, no provider key or billing setting changed, and no user data accessed.
+- Added Phase 38 SQL, CI two-user quota coverage, aggregate minimization tests, smoke checks and a privacy-notice update.
+- No live Phase 38 staging migration applied, no provider key or billing setting changed, and no user data accessed.
