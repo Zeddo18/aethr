@@ -166,3 +166,14 @@ After creating and encrypting a manual staging dump using `BACKUP_RESTORE_RUNBOO
 - [Phase 30B: nutrition estimate input validation](docs/phase-30b-nutrition-validation.md)
 
 These code-level tasks do not replace the actual encrypted backup/restore drill or physical iPhone acceptance.
+
+
+## Development agents and reusable skills
+
+AETHR includes repository-native specialist agent profiles and reusable workflow skills:
+
+- `.github/agents/` — orchestrator, engineering, security, QA, Supabase and AI integration agents.
+- `.github/skills/` — repository context, safe Supabase changes, verification gates and fitness-agent safety.
+- `AGENTS.md` — repository-wide privacy, safety, testing and merge rules.
+
+These are instructions for compatible coding assistants. They are not deployed application services, do not run autonomously in production, and do not add AI provider calls or billing.
