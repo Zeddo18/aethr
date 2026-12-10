@@ -20,7 +20,7 @@ describe("Phase 35 Workout Coach quota migration", () => {
     expect(sql).toContain("set search_path = ''");
     expect(sql).toContain("auth.uid()");
     const workflow = read(".github/workflows/verify.yml");
-    expect(workflow).toContain("supabase/phase34.sql supabase/phase35.sql supabase/phase36.sql supabase/phase37.sql supabase/phase16.sql");
+    expect(workflow).toContain("supabase/phase34.sql supabase/phase35.sql supabase/phase36.sql supabase/phase37.sql supabase/phase38.sql supabase/phase16.sql");
   });
 });
 
