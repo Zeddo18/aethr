@@ -271,11 +271,33 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - No provider account, billing setting, API key, database, deployment or production environment was changed.
 
 
-## Phase 33A — strict backup manifest verification and CLI integration tests (PR pending)
+## Phase 33A — strict backup manifest verification and CLI integration tests (merged in PR #47)
 
 - Tightened the local manifest verifier to require the exact metadata key set, canonical UTC timestamps, a validated CLI-version shape and exact per-file metadata fields.
 - Rejects malformed SHA-256 values, unsafe file sizes, duplicate manifest file entries and unexpected encrypted SQL dump filenames.
 - Added integration tests that execute the actual `create` and `verify` CLI commands, check successful exit/output, and confirm tampering returns a nonzero exit code.
 - Added regression tests for extra metadata fields, malformed file records and non-canonical timestamps.
 - Updated the Phase 29B operator documentation to describe the stricter checks and the command-line verification coverage.
-- Synthetic encrypted fixtures only. No real database dump, Supabase connection, encryption operation, restore, staging mutation, production change or paid service was used.
+- Synthetic encrypted fixtures only. PR #47 merged as `bc76b0d0104f29db536ae417b137905a26eb9287`; pull-request CI passed. No real database dump, Supabase connection, encryption operation, restore, staging mutation, production change or paid service was used.
+
+
+## Phase 33B — signed backup manifest authenticity (PR pending)
+
+- Added optional Ed25519 detached signatures over the exact manifest bytes.
+- Added key generation, signing and signature-verification CLI commands.
+- Private and public signing keys must be stored outside the repository; private key files are rejected unless owner-only permissions are set on POSIX systems.
+- Signature verification first rechecks the encrypted file hashes and strict manifest schema, then verifies the detached signature with the separately trusted public key.
+- Added tests for successful signing, manifest tampering, wrong public key, key path and permission safeguards, and the actual CLI commands.
+- This improves manifest authenticity but does not encrypt backups, prove source-database authenticity, protect a compromised signing key or demonstrate restore success.
+
+## Phase 33C — secret-free operations configuration inventory (PR pending)
+
+- Added a staging/production inventory for Supabase, Vercel, Auth, server environment variable presence, AI provider limits, backups and incident ownership.
+- Blank entries are explicitly unverified; only non-secret identifiers and evidence references may be recorded.
+- The inventory is a template, not a claim that production settings or provider budgets have been configured.
+
+## Phase 33D — isolated recovery drill evidence template (PR pending)
+
+- Added an operator record for backup creation, integrity/signature checks, isolated restore, RLS, two-account verification, cleanup, measured recovery time and owner-approved RPO/RTO.
+- Requires a separately approved disposable restore target and cost approval before provisioning any hosted resource.
+- No backup, restore or RPO/RTO measurement was performed by this phase.
