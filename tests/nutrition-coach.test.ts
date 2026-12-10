@@ -17,7 +17,7 @@ describe("Phase 34 Nutrition Coach quota migration", () => {
     expect(sql).toContain("revoke all on function public.consume_ai_quota(text) from public, anon, authenticated");
     expect(sql).toContain("grant execute on function public.consume_ai_quota(text) to authenticated");
     const workflow = read(".github/workflows/verify.yml");
-    expect(workflow).toContain("supabase/phase15.sql supabase/phase34.sql supabase/phase16.sql");
+    expect(workflow).toContain("supabase/phase15.sql supabase/phase34.sql supabase/phase35.sql supabase/phase16.sql");
   });
 });
 
