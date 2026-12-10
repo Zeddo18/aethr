@@ -54,8 +54,8 @@ export function NutritionCoach() {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 shrink-0 text-accent" size={20} aria-hidden />
           <p className="text-sm text-muted">
-            Your food diary is private by default. You choose whether to share the last seven days
-            with the coach for this question. Your chat is not saved as conversation history.
+            Your question is sent to OpenAI for an answer. Your food diary is private by default. You choose whether
+            to share the last seven days with the coach for this question. AETHR does not save chat history.
           </p>
         </div>
       </div>
@@ -82,7 +82,7 @@ export function NutritionCoach() {
           <span>
             Share my food diary from the last 7 days for this answer.
             <span className="mt-1 block text-xs text-muted">
-              Only food names, dates, portions and logged nutrition values are sent. This choice resets when the page reloads.
+              Only dates, meal types, food names, portions and logged nutrition values are sent to OpenAI for this answer. This choice resets when the page reloads.
             </span>
           </span>
         </label>
