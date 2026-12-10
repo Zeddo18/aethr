@@ -48,6 +48,7 @@ describe("Run Coach request privacy and authorization", () => {
     expect(route).toContain('.gte("started_at", start + "T00:00:00.000Z")');
     expect(route).toContain('.lte("started_at", end + "T23:59:59.999Z")');
     expect(route).toContain(".limit(20)");
+    expect(route).toContain("shiftDate(end, -13)");
     expect(route).not.toContain("activity_route_points");
     expect(route).not.toContain("notes");
     expect(route).not.toContain('.select("*")');
