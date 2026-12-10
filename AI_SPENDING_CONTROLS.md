@@ -18,7 +18,7 @@ This document separates controls implemented by AETHR from controls that must be
 | Meal text | Maximum 1,000 characters |
 | Meal image | Canonical JPEG, PNG or WebP data URL; maximum 3 MiB decoded |
 | Meal model output | Maximum 650 output tokens |
-| OpenAI request timeout | 25 seconds for meal analysis, transcription and Nutrition Coach |
+| OpenAI request timeout | 25 seconds for meal analysis, transcription, Nutrition Coach and Workout Coach |
 | Audio upload | Maximum 8 MB; transcription uses `whisper-1` |
 | Audio container signature | Leading bytes must match the declared WebM, MP4/M4A, MPEG or WAV MIME type before quota reservation |
 | Nutrition lookup | Maximum five distinct Open Food Facts lookups per meal; at most two at a time |
