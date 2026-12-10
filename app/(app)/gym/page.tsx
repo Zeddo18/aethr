@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Dumbbell } from "lucide-react";
+import Link from "next/link";
+import { Dumbbell, Sparkles } from "lucide-react";
 import { StartWorkout, SetEntry, RestTimer, TemplateEntry, WorkoutAction } from "@/components/gym";
 import { MutationFeedback } from "@/components/mutation-feedback";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,15 @@ export default async function GymPage() {
       {(sessionsResult.error || setsError) && <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-red-400">
         Couldn&apos;t load all workout history. Reload to try again.
       </p>}
+
+      <Link href="/coach/workout" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-accent">
+        <Sparkles size={21} className="text-accent" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Workout Coach</span>
+          <span className="mt-1 block text-sm text-muted">Ask about exercise technique, training and recovery.</span>
+        </span>
+        <span className="text-sm text-accent">Open</span>
+      </Link>
 
       <StartWorkout />
 
