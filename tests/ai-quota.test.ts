@@ -51,6 +51,7 @@ describe("Phase 15 persistent AI quota integration", () => {
       ["app/api/coach/nutrition/route.ts", 'consumeAiAllowance(supabase, "coach")'],
       ["app/api/coach/workout/route.ts", 'consumeAiAllowance(supabase, "workout_coach")'],
       ["app/api/coach/run/route.ts", 'consumeAiAllowance(supabase, "run_coach")'],
+      ["app/api/coach/recovery/route.ts", 'consumeAiAllowance(supabase, "recovery_coach")'],
     ];
     for (const [path, reservation] of routes) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
@@ -68,6 +69,7 @@ describe("Phase 15 persistent AI quota integration", () => {
       "app/api/coach/nutrition/route.ts",
       "app/api/coach/workout/route.ts",
       "app/api/coach/run/route.ts",
+      "app/api/coach/recovery/route.ts",
     ];
     for (const path of routes) {
       const source = readFileSync(join(process.cwd(), path), "utf8");
