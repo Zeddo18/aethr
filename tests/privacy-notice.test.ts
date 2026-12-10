@@ -21,7 +21,7 @@ describe("Phase 28A privacy notice", () => {
     expect(notice).toContain("Supabase");
     expect(notice).toContain("Vercel");
     expect(notice).toContain("OpenAI");
-    expect(notice).toContain("Diary sharing is off by default.");
+    expect(notice).toContain("Both forms of history sharing are off by default.");
     expect(notice).toContain("Nutrition Coach questions and responses are not stored as chat history by");
     expect(notice).toContain("Open Food Facts");
     expect(read("app/api/coach/nutrition/route.ts")).toContain("https://api.openai.com/v1/chat/completions");
