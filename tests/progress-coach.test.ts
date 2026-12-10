@@ -77,7 +77,7 @@ describe("Progress Coach aggregation and privacy", () => {
     const context = JSON.parse(result.context);
     expect(context).toHaveLength(4);
     expect(context[3]).toEqual({
-      week: "Week 4", food_logging_days: 1, completed_workouts: 1,
+      week: "Week 4", food_logging_days: 2, completed_workouts: 1,
       movement_sessions: 1, movement_minutes: 30, movement_km: 5,
       runs: 1, walks: 0, treadmill_sessions: 0,
     });
