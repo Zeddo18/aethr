@@ -166,3 +166,12 @@ After creating and encrypting a manual staging dump using `BACKUP_RESTORE_RUNBOO
 - [Phase 30B: nutrition estimate input validation](docs/phase-30b-nutrition-validation.md)
 
 These code-level tasks do not replace the actual encrypted backup/restore drill or physical iPhone acceptance.
+
+
+## Operations and recovery
+
+- [Secret-free operations configuration inventory](OPERATIONS_INVENTORY.md)
+- [Backup and restore drill evidence template](RECOVERY_DRILL_RECORD.md)
+- [Backup manifest and optional Ed25519 signatures](docs/phase-29b-backup-manifest.md)
+
+These are operator templates and local verification tools. They do not establish that a live backup or restore has occurred.

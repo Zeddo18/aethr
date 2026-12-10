@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -7,6 +8,9 @@ import {
   APPROVED_STAGING_PROJECT_REF,
   createBackupManifest,
   verifyBackupManifest,
+  generateBackupSigningKeyPair,
+  signBackupManifest,
+  verifyBackupManifestSignature,
 } from "../scripts/backup-manifest.mjs";
 
 const temporaryDirectories: string[] = [];
@@ -17,6 +21,18 @@ async function backupDirectory() {
     await writeFile(path.join(directory, name), "encrypted-fixture-" + name);
   }
   return directory;
+}
+
+
+async function signingKeys() {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "aethr-signing-test-"));
+  temporaryDirectories.push(directory);
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const privateKeyPath = path.join(directory, "backup-private.pem");
+  const publicKeyPath = path.join(directory, "backup-public.pem");
+  await writeFile(privateKeyPath, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 });
+  await writeFile(publicKeyPath, publicKey.export({ type: "spki", format: "pem" }));
+  return { directory, privateKeyPath, publicKeyPath };
 }
 
 afterEach(async () => {
@@ -156,6 +172,90 @@ describe("Phase 29B encrypted backup manifest", () => {
     const verify = spawnSync(process.execPath, [script, "verify", directory], { encoding: "utf8" });
     expect(verify.status).toBe(1);
     expect(verify.stderr).toContain("integrity check failed");
+  });
+
+  it("signs a valid manifest with Ed25519 and verifies it with the external public key", async () => {
+    const backup = await backupDirectory();
+    const keys = await signingKeys();
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    expect(await signBackupManifest({ directory: backup, privateKeyPath: keys.privateKeyPath }))
+      .toMatchObject({ algorithm: "Ed25519" });
+    expect(await verifyBackupManifestSignature({ directory: backup, publicKeyPath: keys.publicKeyPath }))
+      .toMatchObject({ algorithm: "Ed25519", signatureVerified: true });
+  });
+
+  it("rejects a modified manifest after signing", async () => {
+    const backup = await backupDirectory();
+    const keys = await signingKeys();
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    await signBackupManifest({ directory: backup, privateKeyPath: keys.privateKeyPath });
+    const manifestPath = path.join(backup, "aethr-backup-manifest.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.createdAt = "2026-12-10T00:00:00.000Z";
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    await expect(verifyBackupManifestSignature({ directory: backup, publicKeyPath: keys.publicKeyPath }))
+      .rejects.toThrow(/signature verification failed/);
+  });
+
+  it("rejects verification with a different Ed25519 public key", async () => {
+    const backup = await backupDirectory();
+    const signer = await signingKeys();
+    const other = await signingKeys();
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    await signBackupManifest({ directory: backup, privateKeyPath: signer.privateKeyPath });
+    await expect(verifyBackupManifestSignature({ directory: backup, publicKeyPath: other.publicKeyPath }))
+      .rejects.toThrow(/signature verification failed/);
+  });
+
+  it("refuses to store signing keys inside the Git repository", async () => {
+    const backup = await backupDirectory();
+    const privateKeyPath = path.join(process.cwd(), ".aethr-test-private.pem");
+    const publicKeyPath = path.join(process.cwd(), ".aethr-test-public.pem");
+    await expect(generateBackupSigningKeyPair({ privateKeyPath, publicKeyPath }))
+      .rejects.toThrow(/outside the Git repository/);
+  });
+
+  it("creates keys without overwriting existing files", async () => {
+    const keys = await signingKeys();
+    await expect(generateBackupSigningKeyPair(keys)).rejects.toThrow();
+  });
+
+  it("exercises keygen, sign and signature verification CLI commands", async () => {
+    const backup = await backupDirectory();
+    const keysDir = await mkdtemp(path.join(os.tmpdir(), "aethr-cli-keygen-"));
+    temporaryDirectories.push(keysDir);
+    const privateKeyPath = path.join(keysDir, "private.pem");
+    const publicKeyPath = path.join(keysDir, "public.pem");
+    const script = path.join(process.cwd(), "scripts/backup-manifest.mjs");
+    const keygen = spawnSync(process.execPath, [script, "keygen", privateKeyPath, publicKeyPath], { encoding: "utf8" });
+    expect(keygen.status).toBe(0);
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    const sign = spawnSync(process.execPath, [script, "sign", backup, privateKeyPath], { encoding: "utf8" });
+    expect(sign.status).toBe(0);
+    const verify = spawnSync(process.execPath, [script, "verify-signature", backup, publicKeyPath], { encoding: "utf8" });
+    expect(verify.status).toBe(0);
+    expect(verify.stdout).toContain("signature verified");
+  });
+
+  it("rejects private signing keys readable by group or other users", async () => {
+    const backup = await backupDirectory();
+    const keys = await signingKeys();
+    const insecurePath = path.join(keys.directory, "insecure-private.pem");
+    const { privateKey } = generateKeyPairSync("ed25519");
+    await writeFile(insecurePath, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o644 });
+    await createBackupManifest({
+      directory: backup, projectRef: APPROVED_STAGING_PROJECT_REF, supabaseCliVersion: "2.60.0",
+    });
+    await expect(signBackupManifest({ directory: backup, privateKeyPath: insecurePath }))
+      .rejects.toThrow(/permissions must be restricted/);
   });
 
 });
