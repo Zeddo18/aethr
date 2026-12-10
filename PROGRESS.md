@@ -300,3 +300,14 @@ The user later reported completing the six-step desktop reset flow with a dispos
 - Added a separate fail-closed database-backed quota of 8 coach replies per authenticated user per UTC hour. Existing parse and transcription limits remain unchanged.
 - Added Phase 34 SQL, CI disposable-PostgreSQL coverage, input/context tests and staging instructions.
 - Read-only Supabase migration listing on December 11, 2026 confirmed Phase 34 is not yet applied to the approved staging project. No live staging migration was applied, no provider key/billing setting changed, and no production user data was accessed.
+
+
+## Phase 35 — in-app Workout Coach (PR pending)
+
+- Added an authenticated single-turn Workout Coach at `/coach/workout`, linked from the Gym tracker.
+- Supports educational strength-training, exercise and recovery questions in English or Taglish.
+- Workout history is off by default. Per request, users may opt in to share only the last 14 days: up to 12 session titles/dates/completion states and up to 80 logged sets.
+- History queries are filtered by the authenticated user's `user_id`. Session IDs are replaced by ordinal references; notes, GPS, profile and account data are not sent.
+- Added a separate fail-closed quota of 6 replies per authenticated user per UTC hour; existing AI quotas remain unchanged.
+- Added Phase 35 SQL, CI two-user quota coverage, context minimization tests, smoke checks and a privacy-notice update.
+- No live Phase 35 staging migration applied, no provider key or billing setting changed, and no user data accessed.
